@@ -28,11 +28,11 @@
   <div class="card">
     <header>
       <MetaLabel prefix="No. 02">— Authenticate</MetaLabel>
-      <h1 class="vb-display">
+      <h1 class="vb-display caps">
         {#if sent}
-          <span>Mail.</span><em>Sent.</em>
+          Mail<br />sent.
         {:else}
-          <span>Welcome</span><em>back.</em>
+          Welcome<br />back.
         {/if}
       </h1>
       <p class="dek">
@@ -91,10 +91,9 @@
   h1 {
     margin: 0;
     font-size: clamp(2.6rem, 8vw, var(--vb-step-5));
-    line-height: 0.96;
+    line-height: 0.9;
+    color: var(--vb-ink);
   }
-  h1 span { color: var(--vb-mute); }
-  h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
   .dek {
     margin: 0;
     max-width: 44ch;

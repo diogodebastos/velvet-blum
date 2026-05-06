@@ -61,7 +61,7 @@
 <section class="vb-shell settings">
   <header class="head">
     <MetaLabel prefix="No. 06">— Settings</MetaLabel>
-    <h1 class="vb-display"><span>Your</span><em>presence.</em></h1>
+    <h1 class="vb-display caps">Your<br />presence.</h1>
   </header>
 
   {#if $me}
@@ -114,10 +114,9 @@
   .head h1 {
     margin: 0;
     font-size: clamp(2.4rem, 8vw, var(--vb-step-5));
-    line-height: 0.96;
-    color: var(--vb-mute);
+    line-height: 0.9;
+    color: var(--vb-ink);
   }
-  .head h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
 
   .grid {
     display: grid;

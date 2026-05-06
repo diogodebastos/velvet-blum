@@ -28,7 +28,7 @@
 <section class="vb-shell search">
   <header class="head">
     <MetaLabel prefix="No. 02">— Search the index</MetaLabel>
-    <h1 class="vb-display"><span>Find</span><em>someone.</em></h1>
+    <h1 class="vb-display caps">Find<br />someone.</h1>
   </header>
 
   <label class="bar">
@@ -88,10 +88,9 @@
   .head h1 {
     margin: 0;
     font-size: clamp(2.4rem, 8vw, var(--vb-step-5));
-    line-height: 0.96;
-    color: var(--vb-mute);
+    line-height: 0.9;
+    color: var(--vb-ink);
   }
-  .head h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
 
   .bar {
     display: flex;
@@ -115,11 +114,11 @@
     color: var(--vb-ink);
     font-family: var(--vb-font-display);
     font-size: clamp(1.4rem, 3.5vw, var(--vb-step-3));
-    font-style: italic;
+
     line-height: 1;
     letter-spacing: var(--vb-track-snug);
   }
-  .bar input::placeholder { color: var(--vb-mute-soft); font-style: italic; }
+  .bar input::placeholder { color: var(--vb-mute-soft);}
   .status {
     font-family: var(--vb-font-mono);
     font-size: 0.7rem;
@@ -141,7 +140,7 @@
   .people a { color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 4px; }
   .name {
     font-family: var(--vb-font-display);
-    font-style: italic;
+
     font-size: var(--vb-step-3);
     line-height: 1.05;
     letter-spacing: var(--vb-track-snug);
@@ -168,7 +167,7 @@
     color: var(--vb-mute);
     font-family: var(--vb-font-display);
     font-size: var(--vb-step-2);
-    font-style: italic;
+
   }
   .empty.muted { color: var(--vb-mute-soft); }
 </style>

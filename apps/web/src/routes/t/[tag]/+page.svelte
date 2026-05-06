@@ -9,9 +9,7 @@
 <section class="vb-shell tagpage">
   <header class="head">
     <MetaLabel prefix="No. 07">— Tag index</MetaLabel>
-    <h1 class="vb-display">
-      <span class="hash">#</span><em>{tag}</em>
-    </h1>
+    <h1 class="vb-display"><span class="hash">#</span>{tag}</h1>
     <p class="dek">Every public post threaded with this tag — chronological, no filter.</p>
   </header>
 
@@ -41,10 +39,6 @@
     font-style: normal;
     letter-spacing: 0;
     transform: translateY(-0.1em);
-  }
-  .head h1 em {
-    font-style: italic;
-    letter-spacing: var(--vb-track-tight);
   }
   .dek { margin: 0; color: var(--vb-ink-soft); max-width: 60ch; line-height: 1.55; }
 </style>

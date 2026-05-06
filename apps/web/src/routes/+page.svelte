@@ -11,8 +11,8 @@
     <header class="home-head">
       <MetaLabel prefix="№.001">— Curated by people, not algorithms</MetaLabel>
       <h1 class="vb-display">
-        <span class="welcome">Good to see you,</span>
-        <em class="hand">@{$me.handle}.</em>
+        Good to see you,
+        <span class="hand">@{$me.handle}.</span>
       </h1>
     </header>
 
@@ -23,8 +23,8 @@
       <div class="lens-body">
         <span class="kicker">The Lens — your superpower here</span>
         <p>
-          Visit anyone's profile and tap <em>Hop on @them</em> to see the world through their curated network.
-          Trust someone's taste? Adopt their accounts à la carte. No algorithm. No ads.
+          Visit anyone's profile and tap <em>Lens through @them</em> to see the world through their curated network.
+          Trust someone's taste? Adopt their accounts à la carte. <em>No algorithm. No ads.</em>
         </p>
       </div>
     </aside>
@@ -43,8 +43,7 @@
       <h1 class="title">
         <span class="line one">Velvet</span>
         <span class="line two">
-          <span class="ampersand">&amp;</span>
-          <em>Blum.</em>
+          <span class="ampersand">&amp;</span>Blum.
         </span>
         <span class="bars" aria-hidden="true">
           <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -53,7 +52,7 @@
 
       <div class="lede">
         <p class="dek">
-          A social network with <em>no algorithm</em> and <em>no ads</em>. You curate your own network — slowly, deliberately. When you want to wander, hop into someone else's to see the world through their lens.
+          A social network with <em>no algorithm</em> and <em>no ads</em>. You curate your own network — slowly, deliberately. When you want to wander, lens through someone else's to see the world through their eyes.
         </p>
         <p class="dek-2">
           Three principles: human-paced. Reader-first. Recommendation by trust, not by feed.
@@ -79,7 +78,7 @@
       <article>
         <span class="num">I.</span>
         <h3>The Lens</h3>
-        <p>Hop into a curator's network read-only. See what they see. Adopt accounts you like, leave the rest. The lens never overrides your feed — it stands beside it.</p>
+        <p>Lens through a curator's network read-only. See what they see. Adopt accounts you like, leave the rest. The lens never overrides your feed — it stands beside it.</p>
       </article>
       <article>
         <span class="num">II.</span>
@@ -109,8 +108,8 @@
     font-size: clamp(2.4rem, 6vw, var(--vb-step-5));
     line-height: 0.98;
   }
-  .home-head .welcome { color: var(--vb-mute); }
-  .home-head .hand { color: var(--vb-ink); font-style: italic; }
+  .home-head h1 { color: var(--vb-ink); }
+  .home-head .hand { color: var(--vb-accent); }
 
   .lens {
     display: grid;
@@ -160,7 +159,7 @@
     letter-spacing: var(--vb-track-snug);
     color: var(--vb-ink-soft);
   }
-  .lens em { color: var(--vb-accent); font-style: italic; }
+  .lens em { color: var(--vb-accent); font-weight: 700; }
 
   /* ---------- signed-out hero ---------- */
   .hero { padding-top: var(--vb-space-7); padding-bottom: var(--vb-space-7); }
@@ -192,21 +191,21 @@
     margin: var(--vb-space-5) 0 0;
     position: relative;
     font-family: var(--vb-font-display);
-    font-weight: 400;
+    font-weight: 900;
     font-size: clamp(3.2rem, 14vw, var(--vb-step-7));
     line-height: 0.86;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.045em;
     color: var(--vb-ink);
+    text-transform: uppercase;
   }
   .title .line { display: block; }
   .title .one { animation: vb-fade-up 0.8s var(--vb-ease-out) both; }
   .title .two { animation: vb-fade-up 0.8s 0.12s var(--vb-ease-out) both; padding-left: 0.6em; }
   .title .ampersand {
-    font-style: italic;
+
     color: var(--vb-accent);
     margin-right: 0.18em;
   }
-  .title em { font-style: italic; }
   .title .bars {
     position: absolute;
     right: 0;
@@ -246,7 +245,7 @@
     letter-spacing: var(--vb-track-snug);
     color: var(--vb-ink-soft);
   }
-  .dek em { color: var(--vb-accent); font-style: italic; }
+  .dek em { color: var(--vb-accent); font-weight: 700; }
   .dek-2 {
     margin: 18px 0 0;
     font-family: var(--vb-font-body);
@@ -302,11 +301,11 @@
   .thesis h3 {
     margin: 0;
     font-family: var(--vb-font-display);
-    font-style: italic;
-    font-weight: 400;
-    font-size: var(--vb-step-3);
-    line-height: 1.05;
-    letter-spacing: var(--vb-track-snug);
+    font-weight: 700;
+    font-size: var(--vb-step-2);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    text-transform: uppercase;
     color: var(--vb-ink);
   }
   .thesis p {

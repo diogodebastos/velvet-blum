@@ -143,16 +143,16 @@ r.get("/lens/:handle", async (c) => {
 
   if (viewerId && viewerId !== host.id) {
     try {
-      const { hopHistory } = await import("@vb/db");
+      const { lensLog } = await import("@vb/db");
       const { now } = await import("../util");
-      const existing = await db.select().from(hopHistory)
-        .where(and(eq(hopHistory.userId, viewerId), eq(hopHistory.hostId, host.id))).get();
+      const existing = await db.select().from(lensLog)
+        .where(and(eq(lensLog.userId, viewerId), eq(lensLog.hostId, host.id))).get();
       if (existing) {
-        await db.update(hopHistory)
+        await db.update(lensLog)
           .set({ lastAt: now(), count: existing.count + 1 })
-          .where(and(eq(hopHistory.userId, viewerId), eq(hopHistory.hostId, host.id)));
+          .where(and(eq(lensLog.userId, viewerId), eq(lensLog.hostId, host.id)));
       } else {
-        await db.insert(hopHistory).values({ userId: viewerId, hostId: host.id, lastAt: now(), count: 1 });
+        await db.insert(lensLog).values({ userId: viewerId, hostId: host.id, lastAt: now(), count: 1 });
       }
     } catch { /* best effort */ }
   }

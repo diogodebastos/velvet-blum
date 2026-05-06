@@ -122,14 +122,14 @@ export const followedTags = sqliteTable("followed_tags", {
   tagIdx: index("followed_tags_tag_idx").on(t.tag),
 }));
 
-export const hopHistory = sqliteTable("hop_history", {
+export const lensLog = sqliteTable("lens_log", {
   userId: text("user_id").notNull().references(() => users.id),
   hostId: text("host_id").notNull().references(() => users.id),
   lastAt: integer("last_at").notNull(),
   count: integer("count").notNull().default(1),
 }, (t) => ({
   pk: primaryKey({ columns: [t.userId, t.hostId] }),
-  userTimeIdx: index("hop_history_user_time_idx").on(t.userId, t.lastAt),
+  userTimeIdx: index("lens_log_user_time_idx").on(t.userId, t.lastAt),
 }));
 
 export const magicLinks = sqliteTable("magic_links", {

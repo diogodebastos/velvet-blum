@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { eq, and, desc } from "drizzle-orm";
-import { createDb, savedLenses, followedTags, hopHistory, users } from "@vb/db";
+import { createDb, savedLenses, followedTags, lensLog, users } from "@vb/db";
 import type { AppContext } from "../env";
 import { requireAuth } from "../auth";
 import { now } from "../util";
@@ -62,17 +62,17 @@ r.get("/me/tags", requireAuth, async (c) => {
   return c.json({ tags: rows });
 });
 
-r.get("/me/hops", requireAuth, async (c) => {
+r.get("/me/lens-log", requireAuth, async (c) => {
   const db = createDb(c.env.DB);
   const rows = await db.select({
     handle: users.handle, displayName: users.displayName, avatarKey: users.avatarKey,
-    lastAt: hopHistory.lastAt, count: hopHistory.count,
+    lastAt: lensLog.lastAt, count: lensLog.count,
   })
-    .from(hopHistory).innerJoin(users, eq(users.id, hopHistory.hostId))
-    .where(eq(hopHistory.userId, c.get("userId")!))
-    .orderBy(desc(hopHistory.lastAt)).limit(40).all();
+    .from(lensLog).innerJoin(users, eq(users.id, lensLog.hostId))
+    .where(eq(lensLog.userId, c.get("userId")!))
+    .orderBy(desc(lensLog.lastAt)).limit(40).all();
   return c.json({
-    hops: rows.map((h) => ({
+    entries: rows.map((h) => ({
       ...h,
       avatarUrl: h.avatarKey ? `${c.env.MEDIA_PUBLIC_BASE}/${h.avatarKey}` : null,
     })),

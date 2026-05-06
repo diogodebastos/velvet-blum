@@ -139,7 +139,7 @@
     margin: 0;
     font-family: var(--vb-font-display);
     font-size: var(--vb-step-3);
-    font-style: italic;
+
     line-height: 1.1;
     letter-spacing: var(--vb-track-snug);
     color: var(--vb-ink);

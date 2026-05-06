@@ -51,7 +51,7 @@
 <section class="vb-shell notif">
   <header class="head">
     <MetaLabel prefix="No. 03">— Dispatch</MetaLabel>
-    <h1 class="vb-display"><span>Your</span><em>notifications.</em></h1>
+    <h1 class="vb-display caps">Your<br />notifications.</h1>
   </header>
 
   {#if loading && !items.length}
@@ -91,10 +91,9 @@
   .head h1 {
     margin: 0;
     font-size: clamp(2.4rem, 8vw, var(--vb-step-5));
-    line-height: 0.96;
-    color: var(--vb-mute);
+    line-height: 0.9;
+    color: var(--vb-ink);
   }
-  .head h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
 
   ul { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--vb-rule); }
   li { border-bottom: 1px solid var(--vb-rule); position: relative; transition: background var(--vb-dur-fast) var(--vb-ease); }
@@ -127,7 +126,7 @@
   .line { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: baseline; }
   .actor {
     font-family: var(--vb-font-display);
-    font-style: italic;
+
     font-size: var(--vb-step-1);
     color: var(--vb-ink);
   }
@@ -136,7 +135,7 @@
     margin: 0 0 0 42px;
     color: var(--vb-mute);
     font-family: var(--vb-font-display);
-    font-style: italic;
+
     font-size: var(--vb-step-1);
     line-height: 1.4;
     max-width: 60ch;
@@ -152,7 +151,7 @@
     color: var(--vb-mute);
     font-family: var(--vb-font-display);
     font-size: var(--vb-step-2);
-    font-style: italic;
+
   }
 
   @media (max-width: 640px) {

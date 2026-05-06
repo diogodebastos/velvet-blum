@@ -92,9 +92,7 @@
       <MetaLabel prefix="No. {profile.user.id.slice(0, 4).toUpperCase()}">— Profile</MetaLabel>
 
       <div class="title-row">
-        <h1 class="vb-display">
-          <em>{profile.user.displayName}</em>
-        </h1>
+        <h1 class="vb-display">{profile.user.displayName}</h1>
         {#if $me && $me.handle !== handle}
           <button class="dots" on:click={() => menuOpen = !menuOpen} aria-label="more">⋯</button>
           {#if menuOpen}
@@ -132,7 +130,7 @@
           <Button variant="primary" on:click={toggleFollow} disabled={busy}>
             {profile.followsThem ? '✓ Following' : '+ Follow'}
           </Button>
-          <Button variant="ghost" href="/u/{handle}/lens">↗ Hop into lens</Button>
+          <Button variant="ghost" href="/u/{handle}/lens">↗ Lens through @{handle}</Button>
           <Button variant="link" on:click={toggleSaveLens}>
             {savedLens ? '★ Saved' : '☆ Save lens'}
           </Button>
@@ -165,7 +163,6 @@
     line-height: 0.92;
     color: var(--vb-ink);
   }
-  .head h1 em { font-style: italic; }
 
   .dots {
     width: 36px; height: 36px;
@@ -225,7 +222,7 @@
     margin: 0;
     font-family: var(--vb-font-display);
     font-size: var(--vb-step-2);
-    font-style: italic;
+
     color: var(--vb-ink);
     display: flex;
     flex-wrap: wrap;
@@ -271,7 +268,7 @@
     color: var(--vb-mute);
     font-family: var(--vb-font-display);
     font-size: var(--vb-step-2);
-    font-style: italic;
+
   }
   .err { color: var(--vb-danger); }
 </style>

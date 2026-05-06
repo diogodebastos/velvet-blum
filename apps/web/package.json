@@ -10,8 +10,8 @@
   },
   "dependencies": {
     "@fontsource/geist": "^5.1.0",
-    "@fontsource/instrument-serif": "^5.1.0",
     "@fontsource/jetbrains-mono": "^5.1.0",
+    "@fontsource/schibsted-grotesk": "^5.1.0",
     "@vb/schema": "workspace:*"
   },
   "devDependencies": {

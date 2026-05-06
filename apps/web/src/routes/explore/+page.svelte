@@ -12,15 +12,15 @@
 
   interface Curator { id: string; handle: string; displayName: string; bio: string; followingCount: number; avatarUrl?: string | null }
   interface Lens { id: string; handle: string; displayName: string; avatarUrl: string | null; savedAt: number }
-  interface Hop { handle: string; displayName: string; avatarUrl: string | null; lastAt: number; count: number }
+  interface LogEntry { handle: string; displayName: string; avatarUrl: string | null; lastAt: number; count: number }
   interface FollowedTag { tag: string }
 
   let curators: Curator[] = [];
   let lenses: Lens[] = [];
-  let hops: Hop[] = [];
+  let lensLog: LogEntry[] = [];
   let myTags: FollowedTag[] = [];
   let topTags: { tag: string; count: number }[] = [];
-  type Tab = "curators" | "firehose" | "saved" | "hops" | "tags";
+  type Tab = "curators" | "firehose" | "saved" | "log" | "tags";
   let tab: Tab = "curators";
 
   onMount(async () => {
@@ -34,10 +34,10 @@
       try {
         const [l, h, mt] = await Promise.all([
           api<{ lenses: Lens[] }>("/me/lenses"),
-          api<{ hops: Hop[] }>("/me/hops"),
+          api<{ entries: LogEntry[] }>("/me/lens-log"),
           api<{ tags: FollowedTag[] }>("/me/tags"),
         ]);
-        lenses = l.lenses; hops = h.hops; myTags = mt.tags;
+        lenses = l.lenses; lensLog = h.entries; myTags = mt.tags;
       } catch { /* ignore */ }
     }
   });
@@ -58,19 +58,18 @@
     { id: "firehose", label: "Firehose", num: "02" },
     { id: "tags", label: "Tags", num: "03" },
     { id: "saved", label: "Saved lenses", num: "04", auth: true },
-    { id: "hops", label: "Hops", num: "05", auth: true },
+    { id: "log", label: "Lens log", num: "05", auth: true },
   ];
 </script>
 
 <section class="vb-shell explore">
   <header class="head">
     <MetaLabel prefix="No. 04">— Discovery</MetaLabel>
-    <h1 class="vb-display">
-      <span>Explore</span>
-      <em>by trust.</em>
+    <h1 class="vb-display caps">
+      Explore<br />by trust.
     </h1>
     <p class="dek">
-      No algorithm sorts this page. Browse curators below, hop into their lens, or wander the firehose. The right account finds you when you visit the right person.
+      No algorithm sorts this page. Browse curators below, lens through their network, or wander the firehose. The right account finds you when you visit the right person.
     </p>
   </header>
 
@@ -100,7 +99,7 @@
             <span class="stat">Curates <b>{c.followingCount}</b> accounts</span>
           </div>
           <div class="cta">
-            <Button variant="ghost" size="sm" href="/u/{c.handle}/lens">↗ Hop</Button>
+            <Button variant="ghost" size="sm" href="/u/{c.handle}/lens">↗ Lens</Button>
           </div>
         </li>
       {/each}
@@ -137,7 +136,7 @@
               <span class="stat">Saved {relativeTime(l.savedAt)}</span>
             </div>
             <div class="cta">
-              <Button variant="ghost" size="sm" href="/u/{l.handle}/lens">↗ Hop</Button>
+              <Button variant="ghost" size="sm" href="/u/{l.handle}/lens">↗ Lens</Button>
             </div>
           </li>
         {/each}
@@ -145,11 +144,11 @@
     {:else}
       <p class="empty">No saved lenses yet. Visit a profile and tap <em>★ Save lens</em>.</p>
     {/if}
-  {:else if tab === "hops"}
-    <Rule label="Recent hops" align="left" />
-    {#if hops.length}
+  {:else if tab === "log"}
+    <Rule label="Lens log" align="left" />
+    {#if lensLog.length}
       <ul class="people">
-        {#each hops as h}
+        {#each lensLog as h}
           <li>
             <Avatar url={h.avatarUrl} handle={h.handle} size={56} ring="rule" />
             <div class="who">
@@ -157,16 +156,16 @@
                 <span class="name">{h.displayName}</span>
                 <span class="handle">@{h.handle}</span>
               </a>
-              <span class="stat">Hopped <b>{h.count}×</b> · last {relativeTime(h.lastAt)}</span>
+              <span class="stat">Lensed <b>{h.count}×</b> · last {relativeTime(h.lastAt)}</span>
             </div>
             <div class="cta">
-              <Button variant="ghost" size="sm" href="/u/{h.handle}/lens">↗ Again</Button>
+              <Button variant="ghost" size="sm" href="/u/{h.handle}/lens">↗ Lens again</Button>
             </div>
           </li>
         {/each}
       </ul>
     {:else}
-      <p class="empty">You haven't hopped any lenses yet.</p>
+      <p class="empty">You haven't lensed anyone yet.</p>
     {/if}
   {/if}
 </section>
@@ -177,10 +176,9 @@
   .head h1 {
     margin: 0;
     font-size: clamp(2.6rem, 9vw, var(--vb-step-5));
-    line-height: 0.96;
-    color: var(--vb-mute);
+    line-height: 0.9;
+    color: var(--vb-ink);
   }
-  .head h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
   .head .dek {
     margin: 0;
     max-width: 60ch;
@@ -238,7 +236,7 @@
   .name {
     font-family: var(--vb-font-display);
     font-size: var(--vb-step-3);
-    font-style: italic;
+
     line-height: 1;
     letter-spacing: var(--vb-track-snug);
     color: var(--vb-ink);
@@ -292,10 +290,10 @@
     color: var(--vb-mute);
     font-family: var(--vb-font-display);
     font-size: var(--vb-step-2);
-    font-style: italic;
+
     line-height: 1.4;
   }
-  .empty em { color: var(--vb-accent); }
+  .empty em { color: var(--vb-accent); font-style: normal; font-weight: 600; }
 
   @media (max-width: 720px) {
     .people li { grid-template-columns: auto 1fr; }

@@ -52,6 +52,9 @@
           <span class="name">Notifs</span>
           {#if $unread > 0}<span class="bell-dot" aria-label="{$unread} unread"></span>{/if}
         </a>
+        <a href="/settings" class:active={pathname.startsWith('/settings')}>
+          <span class="num">04</span><span class="name">Settings</span>
+        </a>
       {/if}
     </nav>
 
@@ -73,8 +76,12 @@
 
   <div class="ticker" aria-hidden="true">
     <span class="dot"></span>
-    <span class="t">Velvet Blum · №.001 · A curated network · Est. 2026 · MMXXVI ·</span>
-    <span class="t alt">Velvet Blum · №.001 · A curated network · Est. 2026 · MMXXVI ·</span>
+    <div class="clip">
+      <div class="track">
+        <span>Velvet Blum · №.001 · A curated network · Est. 2026 · MMXXVI ·&nbsp;</span>
+        <span>Velvet Blum · №.001 · A curated network · Est. 2026 · MMXXVI ·&nbsp;</span>
+      </div>
+    </div>
   </div>
 </header>
 
@@ -118,7 +125,7 @@
 
   .links {
     display: flex;
-    gap: 22px;
+    gap: 26px;
     align-items: baseline;
   }
   .links a {
@@ -126,17 +133,21 @@
     display: inline-flex;
     align-items: baseline;
     gap: 6px;
-    color: var(--vb-ink-soft);
+    color: var(--vb-ink);
     text-decoration: none;
     font-family: var(--vb-font-mono);
-    font-size: 0.72rem;
+    font-size: 0.76rem;
+    font-weight: 500;
     letter-spacing: var(--vb-track-wider);
     text-transform: uppercase;
     padding: 6px 0;
     transition: color var(--vb-dur-fast) var(--vb-ease);
   }
-  .links a .num { color: var(--vb-mute); }
-  .links a:hover, .links a.active { color: var(--vb-ink); }
+  .links a .num { color: var(--vb-mute); font-weight: 400; }
+  .links a:hover { color: var(--vb-accent); }
+  .links a:hover .num { color: var(--vb-accent); }
+  .links a.active { color: var(--vb-accent); }
+  .links a.active .num { color: var(--vb-accent); }
   .links a.active::after {
     content: '';
     position: absolute;
@@ -206,15 +217,28 @@
     flex-shrink: 0;
     animation: vb-shimmer 2.4s var(--vb-ease) infinite;
   }
-  .ticker .t {
-    display: inline-block;
-    animation: tickslide 60s linear infinite;
-    flex-shrink: 0;
+  .ticker { overflow: hidden; }
+  .ticker .clip {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+            mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
   }
-  .ticker .t.alt { animation-delay: -30s; }
+  .ticker .track {
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    width: max-content;
+    animation: tickslide 70s linear infinite;
+  }
+  .ticker .track > span {
+    flex-shrink: 0;
+    padding-right: 18px;
+  }
   @keyframes tickslide {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-100%); }
+    from { transform: translate3d(0, 0, 0); }
+    to   { transform: translate3d(-50%, 0, 0); }
   }
 
   main {
@@ -255,9 +279,42 @@
   }
   .foot .links a:hover { color: var(--vb-ink); }
 
-  @media (max-width: 720px) {
-    .bar { grid-template-columns: auto 1fr; }
-    .links { display: none; }
-    .right { grid-column: 2; }
+  @media (max-width: 820px) {
+    .bar {
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "brand right"
+        "links links";
+      gap: 10px 16px;
+      padding: 12px var(--vb-gutter) 0;
+    }
+    .left  { grid-area: brand; }
+    .right { grid-area: right; gap: 12px; }
+    .links {
+      grid-area: links;
+      gap: 4px;
+      padding: 8px 0 0;
+      margin: 0 calc(var(--vb-gutter) * -1);
+      padding-left: var(--vb-gutter);
+      padding-right: var(--vb-gutter);
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-top: 1px solid var(--vb-rule-soft);
+      justify-content: space-between;
+      flex-wrap: nowrap;
+    }
+    .links::-webkit-scrollbar { display: none; }
+    .links a {
+      flex: 0 0 auto;
+      padding: 12px 4px;
+      font-size: 0.78rem;
+      letter-spacing: var(--vb-track-wide);
+    }
+    .links a .num { font-size: 0.66rem; }
+    .compose .lab { display: none; }
+    .compose { padding: 8px 10px; }
+  }
+  @media (max-width: 380px) {
+    .links a .num { display: none; }
   }
 </style>

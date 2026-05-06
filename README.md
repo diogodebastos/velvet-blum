@@ -1,6 +1,6 @@
 # Velvet Blum
 
-A social network with **no algorithm and no ads**. You curate your network. Other users can hop into your network as a read-only lens and experience the feed through your curation.
+A social network with **no algorithm and no ads**. You curate your network. Other users can lens through your network read-only and experience the feed through your curation.
 
 ## Stack
 - **Web**: SvelteKit PWA on Cloudflare Pages
@@ -37,5 +37,5 @@ SESSION_SECRET=dev-secret
 APP_ORIGIN=http://localhost:5173
 ```
 
-## The hop
+## The lens
 Visit `/u/<handle>/lens` to see their feed through their follows. Read-only — you cannot react/comment as them. Each post has a `+ follow @author` to copy accounts into your own network.

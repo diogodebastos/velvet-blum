@@ -1,8 +1,10 @@
-@import '@fontsource/instrument-serif/400.css';
-@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/schibsted-grotesk/500.css';
+@import '@fontsource/schibsted-grotesk/700.css';
+@import '@fontsource/schibsted-grotesk/900.css';
 @import '@fontsource/geist/400.css';
 @import '@fontsource/geist/500.css';
 @import '@fontsource/geist/600.css';
+@import '@fontsource/geist/700.css';
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
 
@@ -42,7 +44,7 @@
 }
 
 :root {
-  --vb-font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --vb-font-display: 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
   --vb-font-body:    'Geist', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
   --vb-font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
@@ -152,9 +154,14 @@ hr {
 
 .vb-display {
   font-family: var(--vb-font-display);
-  font-weight: 400;
-  letter-spacing: var(--vb-track-tight);
-  line-height: 0.96;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 0.92;
+}
+.vb-display.caps {
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
 }
 
 .vb-mono {

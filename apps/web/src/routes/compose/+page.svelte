@@ -48,7 +48,7 @@
 <section class="vb-shell compose">
   <header class="head">
     <MetaLabel prefix="No. 05">— Compose</MetaLabel>
-    <h1 class="vb-display"><span>A new</span><em>entry.</em></h1>
+    <h1 class="vb-display caps">A new<br />entry.</h1>
   </header>
 
   <form on:submit={submit} novalidate>
@@ -105,10 +105,9 @@
   .head h1 {
     margin: 0;
     font-size: clamp(2.4rem, 8vw, var(--vb-step-5));
-    line-height: 0.96;
-    color: var(--vb-mute);
+    line-height: 0.9;
+    color: var(--vb-ink);
   }
-  .head h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
 
   form { display: flex; flex-direction: column; gap: var(--vb-space-5); }
 
@@ -202,7 +201,7 @@
     resize: vertical;
     min-height: 160px;
   }
-  textarea::placeholder { color: var(--vb-mute-soft); font-style: italic; }
+  textarea::placeholder { color: var(--vb-mute-soft);}
   textarea:focus { outline: 0; border-bottom-color: var(--vb-ink); }
   .under {
     position: absolute;

@@ -44,7 +44,7 @@
   }
   .word {
     display: inline-block;
-    font-style: italic;
+
   }
   .bars {
     display: inline-flex;

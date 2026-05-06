@@ -35,10 +35,7 @@
       </span>
     </div>
 
-    <h1 class="vb-display">
-      <span>Through</span>
-      <em>@{handle}'s eyes.</em>
-    </h1>
+    <h1 class="vb-display caps">Through<br />@{handle}'s eyes.</h1>
 
     <p class="dek">
       You're viewing this network through someone else's curated lens. Posts can't be reacted to here — tap <em>+ follow</em> on any author to copy that account into your own network.
@@ -82,10 +79,9 @@
   .head h1 {
     margin: 0;
     font-size: clamp(2.4rem, 8vw, var(--vb-step-5));
-    line-height: 0.96;
-    color: var(--vb-mute);
+    line-height: 0.9;
+    color: var(--vb-ink);
   }
-  .head h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
 
   .dek {
     margin: 0;

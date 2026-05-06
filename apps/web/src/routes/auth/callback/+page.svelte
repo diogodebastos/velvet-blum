@@ -48,7 +48,7 @@
     {#if needsProfile}
       <header>
         <MetaLabel prefix="No. 03">— Finish setup</MetaLabel>
-        <h1 class="vb-display"><span>Pick a</span><em>handle.</em></h1>
+        <h1 class="vb-display caps">Pick a<br />handle.</h1>
         <p class="dek">Signing in as <span class="mono">{email}</span>. This is the public name your network will know you by.</p>
       </header>
 
@@ -76,14 +76,14 @@
     {:else if err}
       <header>
         <MetaLabel prefix="▲" intent="signal">Error</MetaLabel>
-        <h1 class="vb-display"><span>Something</span><em>broke.</em></h1>
+        <h1 class="vb-display caps">Something<br />broke.</h1>
         <p class="dek">{err}</p>
       </header>
       <Button variant="ghost" href="/signin">← Try again</Button>
     {:else}
       <header>
         <MetaLabel prefix="…">Authenticating</MetaLabel>
-        <h1 class="vb-display"><span>One</span><em>moment.</em></h1>
+        <h1 class="vb-display caps">One<br />moment.</h1>
       </header>
       <span class="loader" aria-hidden="true">
         <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
@@ -96,9 +96,7 @@
   .auth { padding-top: var(--vb-space-7); padding-bottom: var(--vb-space-7); display: flex; justify-content: center; }
   .card { width: 100%; max-width: 540px; padding: var(--vb-space-6) 0; border-top: 1px solid var(--vb-rule); border-bottom: 1px solid var(--vb-rule); }
   header { margin-bottom: var(--vb-space-5); display: flex; flex-direction: column; gap: var(--vb-space-3); }
-  h1 { margin: 0; font-size: clamp(2.4rem, 8vw, var(--vb-step-5)); line-height: 0.96; }
-  h1 span { color: var(--vb-mute); }
-  h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
+  h1 { margin: 0; font-size: clamp(2.4rem, 8vw, var(--vb-step-5)); line-height: 0.9; color: var(--vb-ink); }
   .dek { margin: 0; max-width: 44ch; color: var(--vb-ink-soft); line-height: 1.55; }
   .mono { font-family: var(--vb-font-mono); font-size: 0.9em; color: var(--vb-accent); }
   form { display: flex; flex-direction: column; gap: var(--vb-space-4); }

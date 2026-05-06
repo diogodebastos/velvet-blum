@@ -149,7 +149,7 @@
   .who { display: flex; flex-direction: column; gap: 4px; }
   .name {
     font-family: var(--vb-font-display);
-    font-style: italic;
+
     font-size: var(--vb-step-3);
     line-height: 1.05;
     letter-spacing: var(--vb-track-snug);
@@ -169,7 +169,7 @@
   .handle { color: var(--vb-ink-soft); }
   .dot { color: var(--vb-mute-soft); }
 
-  .media { margin: 0 0 var(--vb-space-4); padding: 8px; border: 1px solid var(--vb-rule); }
+  .media { margin: 0 0 var(--vb-space-4); }
   .media img { width: 100%; display: block; }
 
   .body {
@@ -219,7 +219,7 @@
     color: var(--vb-ink);
     white-space: pre-wrap;
   }
-  .ghost { color: var(--vb-mute); font-style: italic; }
+  .ghost { color: var(--vb-mute);}
 
   .cact { display: flex; gap: 14px; margin-top: 8px; }
   .cact button {
@@ -268,7 +268,7 @@
     font: inherit;
   }
   .composer input:focus { outline: 0; border-bottom-color: var(--vb-ink); }
-  .composer input::placeholder { color: var(--vb-mute-soft); font-style: italic; }
+  .composer input::placeholder { color: var(--vb-mute-soft);}
 
   .err {
     margin-top: 12px;

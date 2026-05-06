@@ -115,14 +115,10 @@
 
   {#if item.kind === "photo" && item.mediaUrl}
     <figure class="media">
-      <span class="tick tl"></span><span class="tick tr"></span>
-      <span class="tick bl"></span><span class="tick br"></span>
       <img src={item.mediaUrl} alt="" loading="lazy" />
     </figure>
   {:else if item.kind === "video"}
     <figure class="media">
-      <span class="tick tl"></span><span class="tick tr"></span>
-      <span class="tick bl"></span><span class="tick br"></span>
       {#if item.streamUid}
         <iframe
           src="https://customer-x.cloudflarestream.com/{item.streamUid}/iframe"
@@ -194,7 +190,7 @@
   .name {
     font-family: var(--vb-font-display);
     font-size: 1.06rem;
-    font-style: italic;
+
     line-height: 1.1;
     letter-spacing: var(--vb-track-snug);
   }
@@ -241,20 +237,8 @@
   .dots:hover { color: var(--vb-ink); }
 
   .media {
-    position: relative;
-    margin: 0 0 14px;
-    padding: 8px;
-    border: 1px solid var(--vb-rule);
+    margin: 0 0 16px;
   }
-  .media .tick {
-    position: absolute;
-    width: 10px; height: 10px;
-    border: 1px solid var(--vb-accent);
-  }
-  .media .tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
-  .media .tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
-  .media .bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
-  .media .br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
   img, video, iframe {
     width: 100%;
     max-height: 70vh;
