@@ -1,0 +1,23 @@
+node_modules
+.svelte-kit
+.wrangler
+.dev.vars
+dist
+build
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+
+# Capacitor build artifacts
+apps/mobile/android/.gradle
+apps/mobile/android/local.properties
+apps/mobile/android/app/build
+apps/mobile/android/build
+apps/mobile/android/captures
+apps/mobile/android/.idea
+apps/mobile/ios/App/Pods
+apps/mobile/ios/App/build
+apps/mobile/ios/DerivedData
+apps/mobile/www

@@ -1,0 +1,48 @@
+name = "velvet-blum-api"
+main = "src/index.ts"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ===== Default (local dev via wrangler dev / miniflare) =====
+[[d1_databases]]
+binding = "DB"
+database_name = "velvet_blum"
+database_id = "07e3ebda-c229-40d3-a288-a324697e634d"
+migrations_dir = "../../packages/db/migrations"
+
+[[kv_namespaces]]
+binding = "SESSIONS"
+id = "e4968d0643614df69333b5a37a7a487e"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "velvet-blum-media"
+
+[vars]
+APP_ORIGIN = "http://localhost:5173"
+MEDIA_PUBLIC_BASE = "http://localhost:8787/media"
+
+# ===== Production =====
+# RESEND_API_KEY + SESSION_SECRET set via:
+#   pnpm exec wrangler secret put RESEND_API_KEY --env production
+#   pnpm exec wrangler secret put SESSION_SECRET --env production
+[env.production]
+name = "velvet-blum-api"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "velvet_blum"
+database_id = "07e3ebda-c229-40d3-a288-a324697e634d"
+migrations_dir = "../../packages/db/migrations"
+
+[[env.production.kv_namespaces]]
+binding = "SESSIONS"
+id = "e4968d0643614df69333b5a37a7a487e"
+
+[[env.production.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "velvet-blum-media"
+
+[env.production.vars]
+APP_ORIGIN = "https://velvet-blum.pages.dev"
+MEDIA_PUBLIC_BASE = "https://velvet-blum-api.diogobastos.workers.dev/media"
