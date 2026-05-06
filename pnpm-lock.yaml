@@ -95,6 +95,9 @@ importers:
       vite:
         specifier: ^5.4.0
         version: 5.4.21(@types/node@25.6.0)
+      wrangler:
+        specifier: ^3.86.0
+        version: 3.114.17(@cloudflare/workers-types@4.20260506.1)
 
   packages/db:
     dependencies:
