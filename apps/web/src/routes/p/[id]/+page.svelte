@@ -4,6 +4,9 @@
   import { api } from "$lib/api";
   import { me } from "$lib/session";
   import Avatar from "$lib/Avatar.svelte";
+  import Button from "$lib/Button.svelte";
+  import Rule from "$lib/Rule.svelte";
+  import MetaLabel from "$lib/MetaLabel.svelte";
   import { relativeTime } from "$lib/time";
 
   interface Detail {
@@ -53,86 +56,239 @@
       method: "POST",
       body: JSON.stringify({ targetKind: "comment", targetId: id, reason }),
     });
-    alert("reported. thanks.");
+    alert("Reported. Thanks.");
+  }
+
+  function fmtDate(ts: number): string {
+    return new Date(ts * 1000).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
   }
 </script>
 
 {#if data}
-  <article>
+  <article class="vb-shell post">
     <header class="phead">
-      <a href="/u/{data.post.handle}" class="auth">
-        <Avatar url={data.post.avatarKey ? `/api/media/${data.post.avatarKey}` : null} handle={data.post.handle} size={36} />
-        <div><strong>{data.post.displayName}</strong> <span>@{data.post.handle}</span></div>
+      <MetaLabel prefix="↗ p/{data.post.id.slice(0, 8)}">— {fmtDate(data.post.createdAt)}</MetaLabel>
+      <a href="/u/{data.post.handle}" class="byline">
+        <Avatar url={data.post.avatarKey ? `/api/media/${data.post.avatarKey}` : null} handle={data.post.handle} size={48} ring="rule" />
+        <span class="who">
+          <span class="name">{data.post.displayName}</span>
+          <span class="line">
+            <span class="handle">@{data.post.handle}</span>
+            <span class="dot">·</span>
+            <time>{relativeTime(data.post.createdAt)}{#if data.post.editedAt} · edited{/if}</time>
+          </span>
+        </span>
       </a>
-      <time>{relativeTime(data.post.createdAt)}{#if data.post.editedAt} · edited{/if}</time>
     </header>
+
     {#if data.post.kind === "photo" && data.post.mediaUrl}
-      <img src={data.post.mediaUrl} alt="" />
+      <figure class="media">
+        <img src={data.post.mediaUrl} alt="" />
+      </figure>
     {/if}
+
     {#if data.post.body}<p class="body">{data.post.body}</p>{/if}
 
-    <h3>comments</h3>
-    {#each data.comments as c (c.id)}
-      <div class="comment" class:deleted={c.deletedAt}>
-        <div class="chead">
-          <strong>@{c.handle}</strong>
-          <time>{relativeTime(c.createdAt)}{#if c.editedAt} · edited{/if}</time>
-        </div>
-        {#if c.deletedAt}
-          <p class="ghost">[deleted]</p>
-        {:else if editingId === c.id}
-          <div class="edit">
-            <textarea bind:value={editBody}></textarea>
-            <button on:click={saveEdit}>save</button>
-            <button on:click={() => editingId = null}>cancel</button>
-          </div>
-        {:else}
-          <p>{c.body}</p>
-          <div class="cact">
-            {#if $me?.id === c.authorId}
-              <button on:click={() => { editingId = c.id; editBody = c.body; }}>edit</button>
-              <button on:click={() => delComment(c.id)} class="danger">delete</button>
-            {:else if $me}
-              <button on:click={() => reportComment(c.id)}>report</button>
+    <Rule label="Comments — {data.comments.length}" align="left" />
+
+    <ul class="comments">
+      {#each data.comments as c (c.id)}
+        <li class:deleted={c.deletedAt}>
+          <span class="rail">
+            <span class="mark">↳</span>
+            <time>{relativeTime(c.createdAt)}</time>
+          </span>
+          <div class="content">
+            <span class="meta-row">
+              <a href="/u/{c.handle}" class="actor">@{c.handle}</a>
+              {#if c.editedAt}<span class="edited">— edited</span>{/if}
+            </span>
+            {#if c.deletedAt}
+              <p class="ghost">[deleted]</p>
+            {:else if editingId === c.id}
+              <div class="edit">
+                <textarea bind:value={editBody} rows="3"></textarea>
+                <div class="ed-act">
+                  <Button variant="ghost" size="sm" on:click={() => editingId = null}>Cancel</Button>
+                  <Button variant="primary" size="sm" on:click={saveEdit}>Save</Button>
+                </div>
+              </div>
+            {:else}
+              <p>{c.body}</p>
+              <div class="cact">
+                {#if $me?.id === c.authorId}
+                  <button on:click={() => { editingId = c.id; editBody = c.body; }}>Edit</button>
+                  <button on:click={() => delComment(c.id)} class="danger">Delete</button>
+                {:else if $me}
+                  <button on:click={() => reportComment(c.id)}>Report</button>
+                {/if}
+              </div>
             {/if}
           </div>
-        {/if}
-      </div>
-    {/each}
+        </li>
+      {/each}
+    </ul>
 
     {#if $me}
-      <form on:submit={submit}>
-        <input bind:value={body} placeholder="add a comment…" />
-        <button>send</button>
+      <form on:submit={submit} class="composer">
+        <input bind:value={body} placeholder="Add a comment…" />
+        <Button variant="ghost" size="sm" type="submit">Send →</Button>
       </form>
-      {#if err}<p class="err">{err}</p>{/if}
+      {#if err}<p class="err">▲ {err}</p>{/if}
     {/if}
   </article>
 {:else}
-  <p style="text-align:center;padding:40px">loading…</p>
+  <p class="loading">— Loading…</p>
 {/if}
 
 <style>
-  article { max-width: 600px; margin: 20px auto; padding: 0 16px; }
-  .phead { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
-  .auth { display: flex; gap: 10px; align-items: center; color: inherit; text-decoration: none; flex: 1; }
-  .auth span { color: #8a7ea4; }
-  .phead time { color: #8a7ea4; font-size: 0.85em; }
-  img { width: 100%; border-radius: 8px; }
-  .body { line-height: 1.45; }
-  .comment { padding: 10px 0; border-bottom: 1px solid #2a1d44; }
-  .chead { display: flex; gap: 8px; align-items: baseline; }
-  .chead time { color: #8a7ea4; font-size: 0.85em; }
-  .comment p { margin: 4px 0; }
-  .ghost { color: #8a7ea4; font-style: italic; }
-  .cact { display: flex; gap: 8px; margin-top: 4px; }
-  .cact button { background: transparent; color: #8a7ea4; border: 0; padding: 0; font: inherit; cursor: pointer; font-size: 0.85em; }
-  .cact button:hover { color: #c4a3ff; }
-  .cact .danger:hover { color: #ff8aa3; }
-  .edit textarea { width: 100%; padding: 8px; background: #1a0e2e; color: white; border: 1px solid #3a2960; border-radius: 6px; }
-  .edit button { background: #2a1d44; color: white; border: 0; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-right: 6px; }
-  form { display: flex; gap: 8px; margin-top: 16px; }
-  input { flex: 1; padding: 10px; background: #1a0e2e; border: 1px solid #3a2960; color: white; border-radius: 8px; }
-  form button { padding: 10px 16px; background: #6c3fc1; color: white; border: 0; border-radius: 8px; cursor: pointer; }
-  .err { color: #ff8aa3; }
+  .post { padding-top: var(--vb-space-6); padding-bottom: var(--vb-space-7); max-width: 760px; margin: 0 auto; }
+  .phead { display: flex; flex-direction: column; gap: var(--vb-space-3); margin-bottom: var(--vb-space-5); padding-bottom: var(--vb-space-4); border-bottom: 1px solid var(--vb-rule); }
+
+  .byline { display: flex; gap: 14px; align-items: center; color: inherit; text-decoration: none; }
+  .who { display: flex; flex-direction: column; gap: 4px; }
+  .name {
+    font-family: var(--vb-font-display);
+    font-style: italic;
+    font-size: var(--vb-step-3);
+    line-height: 1.05;
+    letter-spacing: var(--vb-track-snug);
+    color: var(--vb-ink);
+  }
+  .byline:hover .name { color: var(--vb-accent); }
+  .line {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wide);
+    text-transform: uppercase;
+    color: var(--vb-mute);
+  }
+  .handle { color: var(--vb-ink-soft); }
+  .dot { color: var(--vb-mute-soft); }
+
+  .media { margin: 0 0 var(--vb-space-4); padding: 8px; border: 1px solid var(--vb-rule); }
+  .media img { width: 100%; display: block; }
+
+  .body {
+    margin: 0 0 var(--vb-space-5);
+    font-family: var(--vb-font-display);
+    font-size: clamp(1.32rem, 2.4vw, var(--vb-step-3));
+    line-height: 1.45;
+    letter-spacing: var(--vb-track-snug);
+    color: var(--vb-ink);
+    max-width: 60ch;
+    white-space: pre-wrap;
+  }
+
+  .comments { list-style: none; padding: 0; margin: var(--vb-space-3) 0 var(--vb-space-5); }
+  .comments li {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 22px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--vb-rule);
+  }
+  .rail { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+  .rail .mark { color: var(--vb-accent); font-family: var(--vb-font-mono); font-size: 1rem; line-height: 1; }
+  .rail time {
+    font-family: var(--vb-font-mono);
+    font-size: 0.66rem;
+    letter-spacing: var(--vb-track-wide);
+    text-transform: uppercase;
+    color: var(--vb-mute);
+  }
+  .content { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .meta-row {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wide);
+    text-transform: uppercase;
+  }
+  .actor { color: var(--vb-ink); text-decoration: none; }
+  .actor:hover { color: var(--vb-accent); }
+  .edited { color: var(--vb-mute); }
+  .content p {
+    margin: 4px 0 0;
+    line-height: 1.55;
+    color: var(--vb-ink);
+    white-space: pre-wrap;
+  }
+  .ghost { color: var(--vb-mute); font-style: italic; }
+
+  .cact { display: flex; gap: 14px; margin-top: 8px; }
+  .cact button {
+    background: transparent;
+    border: 0;
+    color: var(--vb-mute);
+    font-family: var(--vb-font-mono);
+    font-size: 0.66rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 0;
+    border-bottom: 1px solid transparent;
+    transition: color var(--vb-dur-fast) var(--vb-ease), border-color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .cact button:hover { color: var(--vb-ink); border-bottom-color: var(--vb-rule); }
+  .cact .danger:hover { color: var(--vb-danger); border-bottom-color: var(--vb-danger); }
+
+  .edit textarea {
+    width: 100%;
+    padding: 10px;
+    background: var(--vb-bg-elev);
+    color: var(--vb-ink);
+    border: 1px solid var(--vb-rule);
+    font: inherit;
+    line-height: 1.55;
+  }
+  .edit textarea:focus { outline: 0; border-color: var(--vb-ink); }
+  .ed-act { display: flex; gap: 8px; margin-top: 8px; }
+
+  .composer {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: var(--vb-space-4);
+    padding-top: var(--vb-space-4);
+    border-top: 1px solid var(--vb-rule);
+  }
+  .composer input {
+    flex: 1;
+    padding: 10px 0;
+    background: transparent;
+    color: var(--vb-ink);
+    border: 0;
+    border-bottom: 1px solid var(--vb-rule);
+    font: inherit;
+  }
+  .composer input:focus { outline: 0; border-bottom-color: var(--vb-ink); }
+  .composer input::placeholder { color: var(--vb-mute-soft); font-style: italic; }
+
+  .err {
+    margin-top: 12px;
+    font-family: var(--vb-font-mono);
+    font-size: 0.72rem;
+    color: var(--vb-danger);
+  }
+
+  .loading {
+    text-align: center;
+    padding: 60px;
+    color: var(--vb-mute);
+    font-family: var(--vb-font-mono);
+    font-size: 0.72rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 540px) {
+    .comments li { grid-template-columns: 1fr; gap: 8px; }
+    .rail { flex-direction: row; gap: 12px; }
+  }
 </style>

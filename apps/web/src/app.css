@@ -1,0 +1,201 @@
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource/geist/400.css';
+@import '@fontsource/geist/500.css';
+@import '@fontsource/geist/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/500.css';
+
+:root,
+[data-theme='dark'] {
+  --vb-bg:        #0A0A0C;
+  --vb-bg-elev:   #121116;
+  --vb-bg-sink:   #07070A;
+  --vb-ink:       #E9E4DA;
+  --vb-ink-soft:  #BFB9AB;
+  --vb-mute:      #6E6A60;
+  --vb-mute-soft: #3F3C36;
+  --vb-rule:      #2A2722;
+  --vb-rule-soft: #1A1815;
+  --vb-accent:    #7B5FE2;
+  --vb-accent-ink:#FFFFFF;
+  --vb-signal:    #FF3D7F;
+  --vb-danger:    #FF6E8C;
+  --vb-danger-bg: #2A0F18;
+}
+
+[data-theme='light'] {
+  --vb-bg:        #F4F0E8;
+  --vb-bg-elev:   #FAF7F0;
+  --vb-bg-sink:   #ECE7DC;
+  --vb-ink:       #0E0E10;
+  --vb-ink-soft:  #2C2A26;
+  --vb-mute:      #6B6760;
+  --vb-mute-soft: #B5AFA1;
+  --vb-rule:      #1B1A18;
+  --vb-rule-soft: #C9C2B4;
+  --vb-accent:    #5B2A86;
+  --vb-accent-ink:#F4F0E8;
+  --vb-signal:    #C8412B;
+  --vb-danger:    #B4241F;
+  --vb-danger-bg: #F2D6CE;
+}
+
+:root {
+  --vb-font-display: 'Instrument Serif', 'Times New Roman', Georgia, serif;
+  --vb-font-body:    'Geist', ui-sans-serif, system-ui, -apple-system, 'Helvetica Neue', sans-serif;
+  --vb-font-mono:    'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --vb-step--1: 0.78rem;
+  --vb-step-0:  0.94rem;
+  --vb-step-1:  1.06rem;
+  --vb-step-2:  1.32rem;
+  --vb-step-3:  1.72rem;
+  --vb-step-4:  2.32rem;
+  --vb-step-5:  3.4rem;
+  --vb-step-6:  5.2rem;
+  --vb-step-7:  7.8rem;
+
+  --vb-space-1: 4px;
+  --vb-space-2: 8px;
+  --vb-space-3: 12px;
+  --vb-space-4: 18px;
+  --vb-space-5: 28px;
+  --vb-space-6: 44px;
+  --vb-space-7: 72px;
+  --vb-space-8: 120px;
+
+  --vb-rule-w:   1px;
+  --vb-scan-bar: 2px;
+  --vb-scan-gap: 4px;
+  --vb-scan-h:   46px;
+
+  --vb-track-tight:  -0.02em;
+  --vb-track-snug:   -0.01em;
+  --vb-track-wide:   0.08em;
+  --vb-track-wider:  0.16em;
+
+  --vb-ease:        cubic-bezier(0.2, 0.8, 0.2, 1);
+  --vb-ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
+  --vb-dur-fast:    140ms;
+  --vb-dur-base:    260ms;
+  --vb-dur-slow:    560ms;
+
+  --vb-max:         1240px;
+  --vb-gutter:      max(20px, 4vw);
+
+  color-scheme: dark;
+}
+
+[data-theme='light'] { color-scheme: light; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--vb-bg);
+  color: var(--vb-ink);
+  font-family: var(--vb-font-body);
+  font-size: var(--vb-step-0);
+  font-weight: 400;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: 'ss01', 'ss02', 'cv01';
+}
+
+::selection {
+  background: var(--vb-accent);
+  color: var(--vb-accent-ink);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+
+input, textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  outline: 0;
+  padding: 0;
+}
+
+img, video, svg { display: block; max-width: 100%; }
+
+hr {
+  border: 0;
+  border-top: var(--vb-rule-w) solid var(--vb-rule);
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vb-accent);
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+.vb-display {
+  font-family: var(--vb-font-display);
+  font-weight: 400;
+  letter-spacing: var(--vb-track-tight);
+  line-height: 0.96;
+}
+
+.vb-mono {
+  font-family: var(--vb-font-mono);
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: var(--vb-track-wider);
+  text-transform: uppercase;
+  color: var(--vb-mute);
+}
+
+.vb-shell {
+  max-width: var(--vb-max);
+  margin: 0 auto;
+  padding: 0 var(--vb-gutter);
+}
+
+@keyframes vb-scan-sweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%);  }
+}
+
+@keyframes vb-rule-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+@keyframes vb-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes vb-shimmer {
+  0%, 100% { opacity: 0.35; }
+  50%      { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

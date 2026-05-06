@@ -1,6 +1,8 @@
 <script lang="ts">
   import { page } from "$app/stores";
   import Feed from "$lib/Feed.svelte";
+  import Button from "$lib/Button.svelte";
+  import MetaLabel from "$lib/MetaLabel.svelte";
   $: handle = $page.params.handle;
   let copied = false;
 
@@ -24,30 +26,81 @@
   <meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
-<aside class="banner">
-  <div>
-    <strong>🔭 viewing through @{handle}'s network</strong>
-    <span> — read-only. tap "+ follow" on any post to copy that account into yours.</span>
-  </div>
-  <button class="share" on:click={share}>{copied ? "✓ copied" : "share"}</button>
-  <a href="/u/{handle}">exit</a>
-</aside>
+<section class="vb-shell lens">
+  <header class="head">
+    <div class="meta-row">
+      <MetaLabel prefix="↗ Lens" intent="accent">— Read-only</MetaLabel>
+      <span class="bars" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </span>
+    </div>
 
-<Feed endpoint={`/lens/${handle}`} readOnly={true} />
+    <h1 class="vb-display">
+      <span>Through</span>
+      <em>@{handle}'s eyes.</em>
+    </h1>
+
+    <p class="dek">
+      You're viewing this network through someone else's curated lens. Posts can't be reacted to here — tap <em>+ follow</em> on any author to copy that account into your own network.
+    </p>
+
+    <div class="actions">
+      <Button variant="ghost" on:click={share}>{copied ? '✓ Copied' : '↗ Share'}</Button>
+      <Button variant="link" href="/u/{handle}">← Exit lens</Button>
+    </div>
+  </header>
+
+  <Feed endpoint={`/lens/${handle}`} readOnly={true} />
+</section>
 
 <style>
-  .banner {
-    display: flex; gap: 12px; align-items: center;
-    max-width: 600px; margin: 14px auto 0; padding: 12px 16px;
-    background: linear-gradient(90deg, #6c3fc1, #2a1d44);
-    border-radius: 12px;
-    color: white;
+  .lens { padding-top: var(--vb-space-6); padding-bottom: var(--vb-space-7); }
+  .head { display: flex; flex-direction: column; gap: var(--vb-space-3); margin-bottom: var(--vb-space-5); padding-bottom: var(--vb-space-4); border-bottom: 2px solid var(--vb-accent); }
+
+  .meta-row { display: flex; align-items: center; gap: 18px; }
+  .bars {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 50px;
   }
-  .banner > div { flex: 1; line-height: 1.4; }
-  .banner span { color: #e6dcff; font-size: 0.9em; }
-  .banner a, .share {
-    color: white; text-decoration: none; padding: 6px 12px;
-    background: rgba(0,0,0,0.3); border-radius: 999px;
-    border: 0; font: inherit; cursor: pointer;
+  .bars i {
+    height: 2px;
+    background: var(--vb-accent);
+    transform-origin: left;
+    animation: vb-rule-grow 0.5s var(--vb-ease-out) both;
   }
+  .bars i:nth-child(1) { animation-delay: 0ms; }
+  .bars i:nth-child(2) { animation-delay: 50ms; }
+  .bars i:nth-child(3) { animation-delay: 100ms; }
+  .bars i:nth-child(4) { animation-delay: 150ms; width: 60%; }
+  .bars i:nth-child(5) { animation-delay: 200ms; }
+  .bars i:nth-child(6) { animation-delay: 250ms; background: var(--vb-signal); }
+  .bars i:nth-child(7) { animation-delay: 300ms; }
+  .bars i:nth-child(8) { animation-delay: 350ms; width: 40%; }
+
+  .head h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 8vw, var(--vb-step-5));
+    line-height: 0.96;
+    color: var(--vb-mute);
+  }
+  .head h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
+
+  .dek {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--vb-ink-soft);
+    line-height: 1.55;
+  }
+  .dek em {
+    color: var(--vb-accent);
+    font-family: var(--vb-font-mono);
+    font-size: 0.85em;
+    font-style: normal;
+    letter-spacing: var(--vb-track-snug);
+    text-transform: uppercase;
+  }
+
+  .actions { display: flex; gap: 18px; align-items: center; margin-top: var(--vb-space-2); }
 </style>

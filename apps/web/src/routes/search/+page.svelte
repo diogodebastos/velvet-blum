@@ -1,5 +1,8 @@
 <script lang="ts">
   import { api } from "$lib/api";
+  import Tag from "$lib/Tag.svelte";
+  import Rule from "$lib/Rule.svelte";
+  import MetaLabel from "$lib/MetaLabel.svelte";
 
   let q = "";
   let users: { id: string; handle: string; displayName: string; bio: string }[] = [];
@@ -22,30 +25,48 @@
   }
 </script>
 
-<section>
-  <h2>search</h2>
-  <input bind:value={q} on:input={onInput} placeholder="handle, name, or #tag…" autofocus />
+<section class="vb-shell search">
+  <header class="head">
+    <MetaLabel prefix="No. 02">— Search the index</MetaLabel>
+    <h1 class="vb-display"><span>Find</span><em>someone.</em></h1>
+  </header>
 
-  {#if loading}<p class="hint">searching…</p>{/if}
+  <label class="bar">
+    <span class="prefix">⌕</span>
+    <input
+      bind:value={q}
+      on:input={onInput}
+      placeholder="handle, name, or #tag…"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+    />
+    {#if loading}
+      <span class="status">— searching</span>
+    {:else if q}
+      <span class="status">— {users.length + tags.length} results</span>
+    {/if}
+  </label>
 
   {#if tags.length}
-    <h3>tags</h3>
-    <div class="tags">
+    <Rule label="Tags" align="left" />
+    <div class="taglist">
       {#each tags as t (t.tag)}
-        <a href="/t/{t.tag}" class="chip">#{t.tag} <span>{t.count}</span></a>
+        <Tag tag={t.tag} count={t.count} />
       {/each}
     </div>
   {/if}
 
   {#if users.length}
-    <h3>people</h3>
-    <ul>
+    <Rule label="People" align="left" />
+    <ul class="people">
       {#each users as u (u.id)}
         <li>
           <a href="/u/{u.handle}">
-            <strong>{u.displayName}</strong>
-            <span>@{u.handle}</span>
-            {#if u.bio}<p>{u.bio}</p>{/if}
+            <span class="name">{u.displayName}</span>
+            <span class="handle">@{u.handle}</span>
+            {#if u.bio}<p class="bio">{u.bio}</p>{/if}
           </a>
         </li>
       {/each}
@@ -53,24 +74,101 @@
   {/if}
 
   {#if q && !loading && !users.length && !tags.length}
-    <p class="hint">nothing found</p>
+    <p class="empty">— Nothing found.</p>
+  {/if}
+
+  {#if !q}
+    <p class="empty muted">Start typing to search.</p>
   {/if}
 </section>
 
 <style>
-  section { max-width: 600px; margin: 20px auto; padding: 0 16px; }
-  input { width: 100%; padding: 12px; background: #1a0e2e; border: 1px solid #3a2960; color: white; border-radius: 8px; box-sizing: border-box; }
-  h3 { margin-top: 24px; color: #c4b8de; font-weight: 500; font-size: 0.9em; text-transform: uppercase; letter-spacing: 0.05em; }
-  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip {
-    background: #2a1d44; padding: 6px 12px; border-radius: 999px;
-    color: #ece6f4; text-decoration: none; border: 1px solid #3a2960;
+  .search { padding-top: var(--vb-space-6); padding-bottom: var(--vb-space-7); }
+  .head { display: flex; flex-direction: column; gap: var(--vb-space-3); margin-bottom: var(--vb-space-5); }
+  .head h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 8vw, var(--vb-step-5));
+    line-height: 0.96;
+    color: var(--vb-mute);
   }
-  .chip span { color: #8a7ea4; margin-left: 6px; }
-  ul { list-style: none; padding: 0; }
-  li { padding: 12px; background: #1a0e2e; border: 1px solid #2a1d44; border-radius: 12px; margin-bottom: 8px; }
-  li a { color: inherit; text-decoration: none; }
-  li span { color: #8a7ea4; margin-left: 8px; }
-  li p { margin: 4px 0 0; color: #c4b8de; font-size: 0.9em; }
-  .hint { color: #8a7ea4; }
+  .head h1 em { color: var(--vb-ink); font-style: italic; padding-left: 0.18em; }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--vb-rule);
+    margin-bottom: var(--vb-space-5);
+    transition: border-color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .bar:focus-within { border-bottom-color: var(--vb-ink); }
+  .prefix {
+    font-family: var(--vb-font-mono);
+    color: var(--vb-mute);
+    font-size: 1.4rem;
+  }
+  .bar input {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    color: var(--vb-ink);
+    font-family: var(--vb-font-display);
+    font-size: clamp(1.4rem, 3.5vw, var(--vb-step-3));
+    font-style: italic;
+    line-height: 1;
+    letter-spacing: var(--vb-track-snug);
+  }
+  .bar input::placeholder { color: var(--vb-mute-soft); font-style: italic; }
+  .status {
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    color: var(--vb-mute);
+    white-space: nowrap;
+  }
+
+  .taglist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px 28px;
+    padding: var(--vb-space-4) 0;
+  }
+
+  .people { list-style: none; padding: 0; margin: 0; }
+  .people li { padding: 18px 0; border-bottom: 1px solid var(--vb-rule); }
+  .people a { color: inherit; text-decoration: none; display: flex; flex-direction: column; gap: 4px; }
+  .name {
+    font-family: var(--vb-font-display);
+    font-style: italic;
+    font-size: var(--vb-step-3);
+    line-height: 1.05;
+    letter-spacing: var(--vb-track-snug);
+    color: var(--vb-ink);
+  }
+  .people a:hover .name { color: var(--vb-accent); }
+  .handle {
+    font-family: var(--vb-font-mono);
+    font-size: 0.72rem;
+    letter-spacing: var(--vb-track-wide);
+    text-transform: uppercase;
+    color: var(--vb-mute);
+  }
+  .bio {
+    margin: 6px 0 0;
+    color: var(--vb-ink-soft);
+    line-height: 1.5;
+    font-size: var(--vb-step-0);
+    max-width: 56ch;
+  }
+
+  .empty {
+    padding: var(--vb-space-5) 0;
+    color: var(--vb-mute);
+    font-family: var(--vb-font-display);
+    font-size: var(--vb-step-2);
+    font-style: italic;
+  }
+  .empty.muted { color: var(--vb-mute-soft); }
 </style>

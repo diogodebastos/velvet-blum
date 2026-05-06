@@ -3,6 +3,7 @@
   import { api } from "./api";
   import { me } from "./session";
   import Avatar from "./Avatar.svelte";
+  import Button from "./Button.svelte";
   import { relativeTime } from "./time";
 
   export let item: FeedItem;
@@ -70,35 +71,42 @@
     return escaped.replace(/#([a-z0-9_]{2,32})/gi, (_, t) => `<a href="/t/${t.toLowerCase()}" class="tag">#${t}</a>`);
   }
 
+  const reactionGlyph: Record<string, string> = { like: '♡', fire: '△', eyes: '◎' };
+  const reactionLabel: Record<string, string> = { like: 'like', fire: 'fire', eyes: 'seen' };
   $: isOwn = $me?.id === item.authorId;
 </script>
 
 {#if !deleted}
 <article class="card">
+  <span class="edge" aria-hidden="true"></span>
+
   <header>
     <a href="/u/{item.authorHandle}" class="author">
-      <Avatar url={item.authorAvatarUrl} handle={item.authorHandle} size={36} />
-      <div>
-        <strong>{item.authorDisplayName}</strong>
-        <span class="handle">@{item.authorHandle}</span>
-      </div>
+      <Avatar url={item.authorAvatarUrl} handle={item.authorHandle} size={40} ring="rule" />
+      <span class="who">
+        <span class="name">{item.authorDisplayName}</span>
+        <span class="line">
+          <span class="handle">@{item.authorHandle}</span>
+          <span class="dot">·</span>
+          <time class="ts" title={new Date(item.createdAt * 1000).toLocaleString()}>
+            {relativeTime(item.createdAt)}{#if item.editedAt}<span class="edited"> · edited</span>{/if}
+          </time>
+        </span>
+      </span>
     </a>
-    <time class="ts" title={new Date(item.createdAt * 1000).toLocaleString()}>
-      {relativeTime(item.createdAt)}{#if item.editedAt}<span class="edited"> · edited</span>{/if}
-    </time>
     {#if readOnly}
-      <button class="mini" on:click={followAuthor} disabled={followed}>
-        {followed ? "✓" : "+ follow"}
+      <button class="follow" on:click={followAuthor} disabled={followed}>
+        {followed ? '✓ following' : '+ follow'}
       </button>
     {:else}
       <button class="dots" on:click={() => menuOpen = !menuOpen} aria-label="more">⋯</button>
       {#if menuOpen}
         <div class="menu">
           {#if isOwn}
-            <button on:click={() => { editing = true; menuOpen = false; }}>edit</button>
-            <button on:click={del} class="danger">delete</button>
+            <button on:click={() => { editing = true; menuOpen = false; }}>Edit</button>
+            <button on:click={del} class="danger">Delete</button>
           {:else}
-            <button on:click={report}>report</button>
+            <button on:click={report}>Report</button>
           {/if}
         </div>
       {/if}
@@ -106,94 +114,259 @@
   </header>
 
   {#if item.kind === "photo" && item.mediaUrl}
-    <img src={item.mediaUrl} alt="" loading="lazy" />
+    <figure class="media">
+      <span class="tick tl"></span><span class="tick tr"></span>
+      <span class="tick bl"></span><span class="tick br"></span>
+      <img src={item.mediaUrl} alt="" loading="lazy" />
+    </figure>
   {:else if item.kind === "video"}
-    {#if item.streamUid}
-      <iframe
-        src="https://customer-x.cloudflarestream.com/{item.streamUid}/iframe"
-        allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-        allowfullscreen title="video"
-      ></iframe>
-    {:else if item.mediaUrl}
-      <video src={item.mediaUrl} controls preload="metadata"></video>
-    {/if}
+    <figure class="media">
+      <span class="tick tl"></span><span class="tick tr"></span>
+      <span class="tick bl"></span><span class="tick br"></span>
+      {#if item.streamUid}
+        <iframe
+          src="https://customer-x.cloudflarestream.com/{item.streamUid}/iframe"
+          allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+          allowfullscreen title="video"
+        ></iframe>
+      {:else if item.mediaUrl}
+        <video src={item.mediaUrl} controls preload="metadata"></video>
+      {/if}
+    </figure>
   {/if}
 
   {#if editing}
     <textarea bind:value={editBody} rows="4"></textarea>
     <div class="edit-actions">
-      <button on:click={() => { editing = false; editBody = item.body; }}>cancel</button>
-      <button on:click={saveEdit} class="primary">save</button>
+      <Button variant="ghost" size="sm" on:click={() => { editing = false; editBody = item.body; }}>Cancel</Button>
+      <Button variant="primary" size="sm" on:click={saveEdit}>Save</Button>
     </div>
   {:else if item.body}
     <p class="body">{@html renderBody(item.body)}</p>
   {/if}
 
   <footer>
-    {#each ["like", "fire", "eyes"] as kind}
-      <button
-        class="react"
-        class:active={myReactions.has(kind)}
-        class:disabled={readOnly}
-        title={readOnly ? "read-only in lens view" : ""}
-        on:click={() => react(kind)}
-      >
-        {#if kind === "like"}♥{:else if kind === "fire"}🔥{:else}👀{/if}
-        <span class="count">{counts[kind] ?? 0}</span>
-      </button>
-    {/each}
-    <a class="comments" href="/p/{item.id}">💬 {item.commentCount}</a>
+    <div class="reactions">
+      {#each ["like", "fire", "eyes"] as kind}
+        <button
+          class="react"
+          class:active={myReactions.has(kind)}
+          class:disabled={readOnly}
+          title={readOnly ? "Read-only in lens view" : reactionLabel[kind]}
+          on:click={() => react(kind)}
+        >
+          <span class="glyph">{reactionGlyph[kind]}</span>
+          <span class="count">{(counts[kind] ?? 0).toString().padStart(2, '0')}</span>
+        </button>
+      {/each}
+    </div>
+    <a class="comments" href="/p/{item.id}">
+      <span class="cm-mark">↳</span>
+      <span class="cm-num">{item.commentCount}</span>
+      <span class="cm-lab">comments</span>
+    </a>
   </footer>
 </article>
 {/if}
 
 <style>
   .card {
-    background: #1a0e2e;
-    border: 1px solid #2a1d44;
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 14px;
-    color: #ece6f4;
     position: relative;
+    padding: 22px 0 24px;
+    border-top: 1px solid var(--vb-rule);
+    color: var(--vb-ink);
   }
-  header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .author { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; flex: 1; min-width: 0; }
-  .author > div { min-width: 0; overflow: hidden; }
-  .author strong { display: block; line-height: 1.2; }
-  .handle { color: #8a7ea4; font-size: 0.85em; }
-  .ts { color: #8a7ea4; font-size: 0.85em; }
-  .edited { color: #8a7ea4; }
+  .edge {
+    position: absolute;
+    top: -1px;
+    left: 0;
+    width: 32px;
+    height: 1px;
+    background: var(--vb-accent);
+    transform-origin: left;
+    transition: width var(--vb-dur-base) var(--vb-ease-out);
+  }
+  .card:hover .edge { width: 96px; }
+
+  header { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+  .author { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; flex: 1; min-width: 0; }
+  .who { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .name {
+    font-family: var(--vb-font-display);
+    font-size: 1.06rem;
+    font-style: italic;
+    line-height: 1.1;
+    letter-spacing: var(--vb-track-snug);
+  }
+  .line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wide);
+    text-transform: uppercase;
+    color: var(--vb-mute);
+  }
+  .handle { color: var(--vb-ink-soft); }
+  .author:hover .name { color: var(--vb-accent); }
+  .ts { color: var(--vb-mute); }
+  .edited { color: var(--vb-mute-soft); }
+  .dot { color: var(--vb-mute-soft); }
+
+  .follow {
+    align-self: center;
+    padding: 6px 10px;
+    border: 1px solid var(--vb-rule);
+    background: transparent;
+    color: var(--vb-ink);
+    font-family: var(--vb-font-mono);
+    font-size: 0.66rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color var(--vb-dur-fast) var(--vb-ease), color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .follow:hover:not(:disabled) { border-color: var(--vb-accent); color: var(--vb-accent); }
+  .follow:disabled { color: var(--vb-mute); }
+
+  .dots {
+    align-self: center;
+    width: 28px; height: 28px;
+    color: var(--vb-mute);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .dots:hover { color: var(--vb-ink); }
+
+  .media {
+    position: relative;
+    margin: 0 0 14px;
+    padding: 8px;
+    border: 1px solid var(--vb-rule);
+  }
+  .media .tick {
+    position: absolute;
+    width: 10px; height: 10px;
+    border: 1px solid var(--vb-accent);
+  }
+  .media .tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .media .tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+  .media .bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+  .media .br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
   img, video, iframe {
-    width: 100%; max-height: 70vh; object-fit: cover;
-    border-radius: 8px; display: block; aspect-ratio: 16 / 10;
+    width: 100%;
+    max-height: 70vh;
+    object-fit: cover;
+    display: block;
+    aspect-ratio: 16 / 10;
   }
-  .body { margin: 10px 0 0; line-height: 1.45; word-wrap: break-word; }
-  footer { display: flex; gap: 10px; margin-top: 12px; align-items: center; }
-  .react, .mini, .dots {
-    background: #2a1d44; border: 1px solid #3a2960; color: inherit;
-    padding: 6px 10px; border-radius: 999px; cursor: pointer; font: inherit;
+
+  .body {
+    margin: 0;
+    font-family: var(--vb-font-body);
+    font-size: var(--vb-step-1);
+    line-height: 1.55;
+    word-wrap: break-word;
+    color: var(--vb-ink);
   }
-  .react.active { background: #6c3fc1; border-color: #6c3fc1; }
-  .react.disabled { opacity: 0.45; cursor: not-allowed; }
-  .count { margin-left: 4px; color: #c4b8de; }
-  .comments { margin-left: auto; color: #c4b8de; text-decoration: none; }
-  .body :global(.tag) { color: #c4a3ff; text-decoration: none; }
-  .body :global(.tag:hover) { text-decoration: underline; }
-  .dots { padding: 4px 10px; }
+  .body :global(.tag) {
+    color: var(--vb-accent);
+    font-family: var(--vb-font-mono);
+    font-size: 0.85em;
+    letter-spacing: var(--vb-track-snug);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .body :global(.tag:hover) { border-bottom-color: var(--vb-accent); }
+
+  footer {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 18px;
+  }
+  .reactions { display: flex; gap: 14px; }
+  .react {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 0;
+    color: var(--vb-mute);
+    font-family: var(--vb-font-mono);
+    font-size: 0.78rem;
+    letter-spacing: var(--vb-track-snug);
+    cursor: pointer;
+    border-bottom: 1px solid transparent;
+    transition: color var(--vb-dur-fast) var(--vb-ease), border-color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .react .glyph { font-size: 0.92rem; line-height: 1; }
+  .react .count { color: var(--vb-mute); font-variant-numeric: tabular-nums; }
+  .react:hover:not(.disabled) { color: var(--vb-ink); }
+  .react.active {
+    color: var(--vb-accent);
+    border-bottom-color: var(--vb-accent);
+  }
+  .react.active .count { color: var(--vb-accent); }
+  .react.disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .comments {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    color: var(--vb-mute);
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: color var(--vb-dur-fast) var(--vb-ease), border-color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .comments:hover { color: var(--vb-ink); border-bottom-color: var(--vb-rule); }
+  .cm-mark { color: var(--vb-accent); }
+  .cm-num { color: var(--vb-ink); font-variant-numeric: tabular-nums; }
+
   .menu {
-    position: absolute; top: 44px; right: 14px; z-index: 10;
-    background: #2a1d44; border: 1px solid #3a2960; border-radius: 8px;
-    padding: 4px; display: flex; flex-direction: column; min-width: 120px;
+    position: absolute;
+    top: 50px; right: 0;
+    z-index: 10;
+    background: var(--vb-bg-elev);
+    border: 1px solid var(--vb-rule);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+    min-width: 140px;
   }
   .menu button {
-    background: transparent; border: 0; color: #ece6f4; padding: 8px 12px;
-    text-align: left; cursor: pointer; border-radius: 4px; font: inherit;
+    background: transparent;
+    border: 0;
+    color: var(--vb-ink);
+    padding: 9px 12px;
+    text-align: left;
+    cursor: pointer;
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
   }
-  .menu button:hover { background: #3a2960; }
-  .menu .danger { color: #ff8aa3; }
-  textarea { width: 100%; box-sizing: border-box; padding: 10px; background: #0e0716; color: white; border: 1px solid #3a2960; border-radius: 8px; font: inherit; }
+  .menu button:hover { background: var(--vb-bg-sink); color: var(--vb-accent); }
+  .menu .danger:hover { color: var(--vb-danger); }
+
+  textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    background: var(--vb-bg-elev);
+    color: var(--vb-ink);
+    border: 1px solid var(--vb-rule);
+    font: inherit;
+    line-height: 1.55;
+    resize: vertical;
+  }
+  textarea:focus { outline: 0; border-color: var(--vb-ink); }
   .edit-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 8px; }
-  .edit-actions button { background: #2a1d44; color: white; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
-  .edit-actions .primary { background: #6c3fc1; }
 </style>
