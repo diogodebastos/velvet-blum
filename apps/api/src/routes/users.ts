@@ -1,9 +1,9 @@
 import { Hono } from "hono";
 import { eq, and, inArray } from "drizzle-orm";
-import { createDb, users, follows } from "@vb/db";
+import { createDb, users, follows, notifications } from "@vb/db";
 import { ProfileUpdate } from "@vb/schema";
 import type { AppContext } from "../env";
-import { now } from "../util";
+import { now, id } from "../util";
 import { requireAuth } from "../auth";
 
 const r = new Hono<AppContext>();
@@ -20,6 +20,26 @@ r.patch("/me", requireAuth, async (c) => {
   const db = createDb(c.env.DB);
   await db.update(users).set(parsed.data).where(eq(users.id, c.get("userId")!));
   return c.json({ ok: true });
+});
+
+r.post("/me/avatar", requireAuth, async (c) => {
+  const ctype = c.req.header("content-type") ?? "";
+  if (!ctype.startsWith("multipart/form-data")) return c.json({ error: "expected multipart" }, 400);
+  const form = await c.req.formData();
+  const file = form.get("file");
+  if (!(file instanceof File)) return c.json({ error: "no file" }, 400);
+  if (file.size > 5 * 1024 * 1024) return c.json({ error: "max 5MB" }, 413);
+  if (!file.type.startsWith("image/")) return c.json({ error: "image required" }, 400);
+  const me = c.get("userId")!;
+  const key = `avatars/${me}/${crypto.randomUUID()}`;
+  await c.env.MEDIA.put(key, file.stream(), { httpMetadata: { contentType: file.type } });
+  const db = createDb(c.env.DB);
+  const old = await db.select({ avatarKey: users.avatarKey }).from(users).where(eq(users.id, me)).get();
+  await db.update(users).set({ avatarKey: key }).where(eq(users.id, me));
+  if (old?.avatarKey) {
+    try { await c.env.MEDIA.delete(old.avatarKey); } catch { /* tolerate */ }
+  }
+  return c.json({ ok: true, avatarKey: key, avatarUrl: `${c.env.MEDIA_PUBLIC_BASE}/${key}` });
 });
 
 r.get("/u/:handle", async (c) => {
@@ -71,7 +91,13 @@ r.post("/follow/:handle", requireAuth, async (c) => {
   if (!target) return c.json({ error: "not found" }, 404);
   const me = c.get("userId")!;
   if (target.id === me) return c.json({ error: "cannot follow self" }, 400);
-  await db.insert(follows).values({ followerId: me, followeeId: target.id, createdAt: now() }).onConflictDoNothing();
+  const res = await db.insert(follows).values({ followerId: me, followeeId: target.id, createdAt: now() }).onConflictDoNothing();
+  if (res.meta?.changes) {
+    await db.insert(notifications).values({
+      id: id("n"), userId: target.id, kind: "follow",
+      actorId: me, postId: null, commentId: null, createdAt: now(),
+    });
+  }
   return c.json({ ok: true });
 });
 

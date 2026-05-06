@@ -9,7 +9,8 @@
     "dev:web": "pnpm --filter @vb/web dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
-    "db:migrate:local": "pnpm --filter @vb/api wrangler d1 migrations apply velvet_blum --local",
+    "test": "pnpm -r test",
+    "db:migrate:local": "pnpm --filter @vb/api exec wrangler d1 migrations apply velvet_blum --local",
     "invite": "bash scripts/invite.sh"
   },
   "devDependencies": {

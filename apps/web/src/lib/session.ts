@@ -7,6 +7,7 @@ export interface Me {
   displayName: string;
   bio: string;
   avatarKey: string | null;
+  email?: string;
 }
 
 export const me = writable<Me | null>(null);

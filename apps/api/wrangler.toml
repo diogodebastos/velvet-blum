@@ -22,6 +22,9 @@ bucket_name = "velvet-blum-media"
 APP_ORIGIN = "http://localhost:5173"
 MEDIA_PUBLIC_BASE = "http://localhost:8787/media"
 
+[triggers]
+crons = ["0 4 * * *"]
+
 # ===== Production =====
 # RESEND_API_KEY + SESSION_SECRET set via:
 #   pnpm exec wrangler secret put RESEND_API_KEY --env production
@@ -46,3 +49,29 @@ bucket_name = "velvet-blum-media"
 [env.production.vars]
 APP_ORIGIN = "https://velvet-blum.pages.dev"
 MEDIA_PUBLIC_BASE = "https://velvet-blum-api.diogobastos.workers.dev/media"
+
+[env.production.triggers]
+crons = ["0 4 * * *"]
+
+# ===== Staging (deploy with `wrangler deploy --env staging`) =====
+# Uses the same D1/KV/R2 as prod for now; switch to separate IDs when needed.
+[env.staging]
+name = "velvet-blum-api-staging"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "velvet_blum"
+database_id = "07e3ebda-c229-40d3-a288-a324697e634d"
+migrations_dir = "../../packages/db/migrations"
+
+[[env.staging.kv_namespaces]]
+binding = "SESSIONS"
+id = "e4968d0643614df69333b5a37a7a487e"
+
+[[env.staging.r2_buckets]]
+binding = "MEDIA"
+bucket_name = "velvet-blum-media"
+
+[env.staging.vars]
+APP_ORIGIN = "https://staging.velvet-blum.pages.dev"
+MEDIA_PUBLIC_BASE = "https://velvet-blum-api-staging.diogobastos.workers.dev/media"

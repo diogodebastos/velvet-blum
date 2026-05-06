@@ -40,13 +40,16 @@ export interface FeedItem {
   authorId: string;
   authorHandle: string;
   authorDisplayName: string;
+  authorAvatarUrl: string | null;
   kind: PostKind;
   body: string;
   mediaUrl: string | null;
   streamUid: string | null;
   createdAt: number;
+  editedAt: number | null;
   reactionCounts: Record<string, number>;
   commentCount: number;
+  myReactions?: string[];
 }
 
 export interface FeedResponse {

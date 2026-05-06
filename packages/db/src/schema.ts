@@ -31,6 +31,8 @@ export const posts = sqliteTable("posts", {
   mediaKey: text("media_key"),
   streamUid: text("stream_uid"),
   createdAt: integer("created_at").notNull(),
+  editedAt: integer("edited_at"),
+  deletedAt: integer("deleted_at"),
 }, (t) => ({
   authorTimeIdx: index("posts_author_time_idx").on(t.authorId, t.createdAt),
   timeIdx: index("posts_time_idx").on(t.createdAt),
@@ -43,6 +45,8 @@ export const comments = sqliteTable("comments", {
   parentId: text("parent_id"),
   body: text("body").notNull(),
   createdAt: integer("created_at").notNull(),
+  editedAt: integer("edited_at"),
+  deletedAt: integer("deleted_at"),
 }, (t) => ({
   postTimeIdx: index("comments_post_time_idx").on(t.postId, t.createdAt),
 }));
@@ -64,6 +68,68 @@ export const postTags = sqliteTable("post_tags", {
   pk: primaryKey({ columns: [t.postId, t.tag] }),
   tagIdx: index("post_tags_tag_idx").on(t.tag),
   postIdx: index("post_tags_post_idx").on(t.postId),
+}));
+
+export const notifications = sqliteTable("notifications", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id),
+  kind: text("kind", { enum: ["follow", "comment", "react", "report_resolved"] }).notNull(),
+  actorId: text("actor_id").references(() => users.id),
+  postId: text("post_id").references(() => posts.id),
+  commentId: text("comment_id"),
+  createdAt: integer("created_at").notNull(),
+  readAt: integer("read_at"),
+}, (t) => ({
+  userTimeIdx: index("notifications_user_time_idx").on(t.userId, t.createdAt),
+  userUnreadIdx: index("notifications_user_unread_idx").on(t.userId, t.readAt),
+}));
+
+export const blocks = sqliteTable("blocks", {
+  blockerId: text("blocker_id").notNull().references(() => users.id),
+  blockeeId: text("blockee_id").notNull().references(() => users.id),
+  createdAt: integer("created_at").notNull(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.blockerId, t.blockeeId] }),
+  blockerIdx: index("blocks_blocker_idx").on(t.blockerId),
+}));
+
+export const reports = sqliteTable("reports", {
+  id: text("id").primaryKey(),
+  reporterId: text("reporter_id").notNull().references(() => users.id),
+  targetKind: text("target_kind", { enum: ["user", "post", "comment"] }).notNull(),
+  targetId: text("target_id").notNull(),
+  reason: text("reason").notNull(),
+  createdAt: integer("created_at").notNull(),
+  resolvedAt: integer("resolved_at"),
+}, (t) => ({
+  openIdx: index("reports_open_idx").on(t.resolvedAt, t.createdAt),
+}));
+
+export const savedLenses = sqliteTable("saved_lenses", {
+  userId: text("user_id").notNull().references(() => users.id),
+  hostId: text("host_id").notNull().references(() => users.id),
+  createdAt: integer("created_at").notNull(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.userId, t.hostId] }),
+}));
+
+export const followedTags = sqliteTable("followed_tags", {
+  userId: text("user_id").notNull().references(() => users.id),
+  tag: text("tag").notNull(),
+  createdAt: integer("created_at").notNull(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.userId, t.tag] }),
+  tagIdx: index("followed_tags_tag_idx").on(t.tag),
+}));
+
+export const hopHistory = sqliteTable("hop_history", {
+  userId: text("user_id").notNull().references(() => users.id),
+  hostId: text("host_id").notNull().references(() => users.id),
+  lastAt: integer("last_at").notNull(),
+  count: integer("count").notNull().default(1),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.userId, t.hostId] }),
+  userTimeIdx: index("hop_history_user_time_idx").on(t.userId, t.lastAt),
 }));
 
 export const magicLinks = sqliteTable("magic_links", {

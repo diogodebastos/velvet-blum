@@ -7,10 +7,11 @@ import { token, now, id } from "../util";
 import { createSession, setSessionCookie, clearSessionCookie, destroySession } from "../auth";
 import { sendMagicLink } from "../email";
 import { getCookie } from "hono/cookie";
+import { rateLimit } from "../rate";
 
 const r = new Hono<AppContext>();
 
-r.post("/magic-link", async (c) => {
+r.post("/magic-link", rateLimit({ key: "magic", windowSec: 60 * 10, max: 5 }), async (c) => {
   const parsed = MagicLinkRequest.safeParse(await c.req.json().catch(() => ({})));
   if (!parsed.success) return c.json({ error: "invalid email" }, 400);
 
