@@ -4,7 +4,7 @@
   import Avatar from "$lib/Avatar.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
 
-  type UserHit = { id: string; handle: string; displayName: string; bio?: string };
+  type UserHit = { id: string; handle: string; displayName: string; bio?: string; avatarUrl?: string | null };
 
   let q = "";
   let hits: UserHit[] = [];
@@ -71,7 +71,7 @@
       {#each hits as u}
         <li>
           <button type="button" class="row" on:click={() => pick(u)}>
-            <Avatar url={null} handle={u.handle} size={40} ring="rule" />
+            <Avatar url={u.avatarUrl ?? null} handle={u.handle} size={40} ring="rule" />
             <div class="meta">
               <div class="name">{u.displayName}</div>
               <div class="handle">@{u.handle}</div>

@@ -70,6 +70,7 @@ r.get("/search", async (c) => {
   const like1 = `%${q}%`;
   const userRows = await db.select({
     id: users.id, handle: users.handle, displayName: users.displayName, bio: users.bio,
+    avatarKey: users.avatarKey,
   }).from(users)
     .where(or(like(users.handle, like1), like(users.displayName, like1)))
     .limit(20).all();
@@ -82,7 +83,10 @@ r.get("/search", async (c) => {
     .limit(10).all();
 
   return c.json({
-    users: userRows,
+    users: userRows.map((u) => ({
+      id: u.id, handle: u.handle, displayName: u.displayName, bio: u.bio,
+      avatarUrl: u.avatarKey ? `${c.env.MEDIA_PUBLIC_BASE}/${u.avatarKey}` : null,
+    })),
     tags: tagRows.map((t) => ({ tag: t.tag, count: Number(t.c) })),
   });
 });
