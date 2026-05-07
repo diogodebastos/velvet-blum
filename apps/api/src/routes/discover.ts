@@ -20,7 +20,8 @@ r.get("/discover/posts", async (c) => {
   const rows = await db.select({
     id: posts.id, authorId: posts.authorId, kind: posts.kind, body: posts.body,
     mediaKey: posts.mediaKey, streamUid: posts.streamUid, createdAt: posts.createdAt,
-    handle: users.handle, displayName: users.displayName,
+    editedAt: posts.editedAt,
+    handle: users.handle, displayName: users.displayName, avatarKey: users.avatarKey,
   })
     .from(posts)
     .innerJoin(users, eq(users.id, posts.authorId))
@@ -33,9 +34,10 @@ r.get("/discover/posts", async (c) => {
 
   const items: FeedItem[] = page.map((r) => ({
     id: r.id, authorId: r.authorId, authorHandle: r.handle, authorDisplayName: r.displayName,
+    authorAvatarUrl: r.avatarKey ? `${c.env.MEDIA_PUBLIC_BASE}/${r.avatarKey}` : null,
     kind: r.kind as FeedItem["kind"], body: r.body,
     mediaUrl: r.mediaKey ? `${c.env.MEDIA_PUBLIC_BASE}/${r.mediaKey}` : null,
-    streamUid: r.streamUid, createdAt: r.createdAt,
+    streamUid: r.streamUid, createdAt: r.createdAt, editedAt: r.editedAt,
     reactionCounts: {}, commentCount: 0,
   }));
   const resp: FeedResponse = { items, cursor: nextCursor, lens: null };
@@ -110,7 +112,8 @@ r.get("/tags/:tag", async (c) => {
   const rows = await db.select({
     id: posts.id, authorId: posts.authorId, kind: posts.kind, body: posts.body,
     mediaKey: posts.mediaKey, streamUid: posts.streamUid, createdAt: posts.createdAt,
-    handle: users.handle, displayName: users.displayName,
+    editedAt: posts.editedAt,
+    handle: users.handle, displayName: users.displayName, avatarKey: users.avatarKey,
   })
     .from(posts)
     .innerJoin(users, eq(users.id, posts.authorId))
@@ -124,9 +127,10 @@ r.get("/tags/:tag", async (c) => {
   return c.json({
     items: page.map((r) => ({
       id: r.id, authorId: r.authorId, authorHandle: r.handle, authorDisplayName: r.displayName,
+      authorAvatarUrl: r.avatarKey ? `${c.env.MEDIA_PUBLIC_BASE}/${r.avatarKey}` : null,
       kind: r.kind, body: r.body,
       mediaUrl: r.mediaKey ? `${c.env.MEDIA_PUBLIC_BASE}/${r.mediaKey}` : null,
-      streamUid: r.streamUid, createdAt: r.createdAt,
+      streamUid: r.streamUid, createdAt: r.createdAt, editedAt: r.editedAt,
       reactionCounts: {}, commentCount: 0,
     })),
     cursor: nextCursor, lens: null,
