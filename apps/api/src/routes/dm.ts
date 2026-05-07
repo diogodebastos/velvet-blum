@@ -70,6 +70,20 @@ r.get("/dm/keys/:handle", requireAuth, async (c) => {
 
 // ----- conversations -----
 
+r.get("/dm/unread-count", requireAuth, async (c) => {
+  const db = createDb(c.env.DB);
+  const me = c.get("userId")!;
+  const row = await db.select({ n: sql<number>`count(*)` })
+    .from(dmMessages)
+    .innerJoin(conversations, eq(conversations.id, dmMessages.conversationId))
+    .where(and(
+      or(eq(conversations.userAId, me), eq(conversations.userBId, me)),
+      sql`${dmMessages.senderId} != ${me}`,
+      sql`${dmMessages.readAt} IS NULL`,
+    )).get();
+  return c.json({ count: Number(row?.n ?? 0) });
+});
+
 r.get("/dm", requireAuth, async (c) => {
   const db = createDb(c.env.DB);
   const me = c.get("userId")!;

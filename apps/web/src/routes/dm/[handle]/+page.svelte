@@ -2,13 +2,14 @@
   import { onMount, onDestroy, tick } from "svelte";
   import { page } from "$app/stores";
   import { goto } from "$app/navigation";
-  import { api } from "$lib/api";
+  import { api, wsUrl } from "$lib/api";
   import Avatar from "$lib/Avatar.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
   import { relativeTime } from "$lib/time";
   import { dmKeys, hydrateFromCache, fetchOwnBundle, unlock } from "$lib/dmSession";
   import { me } from "$lib/session";
   import { sealForRecipient, openSealed } from "$lib/crypto";
+  import { ensurePermission, notify } from "$lib/notify";
 
   interface Msg {
     id: string;
@@ -43,6 +44,8 @@
   let sendErr = "";
   let scroller: HTMLElement | null = null;
   let ws: WebSocket | null = null;
+  let wsReconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  let wsClosing = false;
 
   async function decryptAll() {
     const k = $dmKeys;
@@ -82,28 +85,73 @@
     }
   }
 
+  async function refetchSince(lastTs: number) {
+    try {
+      const r = await api<ThreadResp>(`/dm/${handle}`);
+      const fresh = r.items.filter((m) => m.createdAt > lastTs && !messages.some((x) => x.id === m.id));
+      if (!fresh.length) return;
+      messages = [...messages, ...fresh];
+      if ($dmKeys) await decryptAll();
+      await tick();
+      if (scroller) scroller.scrollTop = scroller.scrollHeight;
+      const newest = messages[messages.length - 1]?.createdAt ?? 0;
+      if (newest) {
+        try { await api(`/dm/${handle}/read`, { method: "POST", body: JSON.stringify({ upTo: newest }) }); } catch {}
+      }
+    } catch {}
+  }
+
   async function connectWs() {
-    if (ws) { try { ws.close(); } catch {} ws = null; }
+    if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
+    if (ws) { try { wsClosing = true; ws.close(); } catch {} ws = null; wsClosing = false; }
     try {
       const r = await api<{ token: string; conversationId: string }>(`/dm/${handle}/ws-token`);
-      const wsUrl = `${location.origin.replace(/^http/, "ws")}/api/dm/${handle}/ws?t=${encodeURIComponent(r.token)}`;
-      ws = new WebSocket(wsUrl);
-      ws.onmessage = async (ev) => {
+      const url = `${wsUrl(`/dm/${handle}/ws`)}?t=${encodeURIComponent(r.token)}`;
+      const sock = new WebSocket(url);
+      ws = sock;
+      sock.onmessage = async (ev) => {
         try {
           const data = JSON.parse(ev.data);
           if (data.type === "message") {
             const m: Msg = data.message;
             if (messages.some((x) => x.id === m.id)) return;
             messages = [...messages, m];
-            if ($dmKeys) await decryptAll();
+            let plainText = "";
+            if ($dmKeys) {
+              await decryptAll();
+              plainText = plain[m.id] ?? "";
+            }
             await tick();
             if (scroller) scroller.scrollTop = scroller.scrollHeight;
+            // mark read if visible
+            if (document.visibilityState === "visible") {
+              try { await api(`/dm/${handle}/read`, { method: "POST", body: JSON.stringify({ upTo: m.createdAt }) }); } catch {}
+            }
+            // desktop notification when not focused or hidden
+            if (m.senderId !== $me?.id && peer) {
+              notify(`@${peer.handle}`, {
+                body: plainText || "New encrypted message",
+                tag: `dm-${peer.handle}`,
+                onClick: () => goto(`/dm/${peer!.handle}`),
+              });
+            }
           }
         } catch {}
       };
-      ws.onclose = () => { ws = null; };
+      sock.onclose = () => {
+        if (sock !== ws) return;
+        ws = null;
+        if (wsClosing) return;
+        // auto-reconnect with backoff and refetch any missed messages
+        wsReconnectTimer = setTimeout(async () => {
+          const lastTs = messages.length ? messages[messages.length - 1].createdAt : 0;
+          await connectWs();
+          if (lastTs) await refetchSince(lastTs);
+        }, 2000);
+      };
     } catch (e) {
       console.warn("WS connect failed", e);
+      wsReconnectTimer = setTimeout(connectWs, 5000);
     }
   }
 
@@ -161,8 +209,13 @@
     }
   }
 
-  onMount(init);
-  onDestroy(() => { if (ws) try { ws.close(); } catch {} });
+  onMount(() => { ensurePermission(); init(); });
+  onDestroy(() => {
+    wsClosing = true;
+    if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
+    if (ws) try { ws.close(); } catch {}
+    ws = null;
+  });
 
   $: if (needsSetup) goto("/dm/setup");
 </script>

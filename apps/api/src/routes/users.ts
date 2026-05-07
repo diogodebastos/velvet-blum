@@ -1,6 +1,6 @@
 import { Hono } from "hono";
-import { eq, and, inArray, desc, sql } from "drizzle-orm";
-import { createDb, users, follows, notifications } from "@vb/db";
+import { eq, and, inArray, desc, sql, or } from "drizzle-orm";
+import { createDb, users, follows, notifications, blocks, userKeys } from "@vb/db";
 import { ProfileUpdate } from "@vb/schema";
 import type { AppContext } from "../env";
 import { now, id } from "../util";
@@ -49,8 +49,26 @@ r.get("/u/:handle", async (c) => {
 
   const me = c.get("userId");
   let followsThem = false;
+  let dmAllowed = false;
   let mutuals: { id: string; handle: string; displayName: string }[] = [];
   if (me && me !== u.id) {
+    // dm gate: peer follows me, no blocks either way, peer has key bundle
+    const peerFollowsMe = await db.select().from(follows)
+      .where(and(eq(follows.followerId, u.id), eq(follows.followeeId, me))).get();
+    if (peerFollowsMe) {
+      const blk = await db.select().from(blocks).where(
+        or(
+          and(eq(blocks.blockerId, me), eq(blocks.blockeeId, u.id)),
+          and(eq(blocks.blockerId, u.id), eq(blocks.blockeeId, me)),
+        )
+      ).get();
+      if (!blk) {
+        const peerKey = await db.select({ pk: userKeys.publicKey })
+          .from(userKeys).where(eq(userKeys.userId, u.id)).get();
+        dmAllowed = !!peerKey?.pk;
+      }
+    }
+
     const f = await db.select().from(follows)
       .where(and(eq(follows.followerId, me), eq(follows.followeeId, u.id))).get();
     followsThem = !!f;
@@ -82,6 +100,7 @@ r.get("/u/:handle", async (c) => {
   return c.json({
     user: publicUser,
     followsThem,
+    dmAllowed,
     following: followingRows,
     followingCount: followingRows.length,
     lensingCount: followingRows.length,

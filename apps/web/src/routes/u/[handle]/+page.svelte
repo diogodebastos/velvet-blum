@@ -12,6 +12,7 @@
   interface Profile {
     user: { id: string; handle: string; displayName: string; bio: string; avatarKey: string | null };
     followsThem: boolean;
+    dmAllowed: boolean;
     following: { id: string; handle: string; displayName: string }[];
     followingCount: number;
     lensingCount: number;
@@ -183,6 +184,9 @@
           <Button variant="ghost" on:click={toggleFollow} disabled={busy}>
             {profile.followsThem ? '✓ Following' : '+ Follow'}
           </Button>
+          {#if profile.dmAllowed}
+            <Button variant="ghost" href="/dm/{handle}">✉ Message</Button>
+          {/if}
         </div>
       {/if}
     </header>

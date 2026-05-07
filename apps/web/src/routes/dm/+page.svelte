@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import { goto } from "$app/navigation";
   import { api } from "$lib/api";
   import Avatar from "$lib/Avatar.svelte";
@@ -25,6 +25,7 @@
   let unlockErr = "";
   let unlocking = false;
   let previews: Record<string, string> = {};
+  let pollId: ReturnType<typeof setInterval> | null = null;
 
   async function decryptPreviews() {
     const k = $dmKeys;
@@ -47,12 +48,31 @@
   async function load() {
     loading = true;
     try {
-      const r = await api<{ items: Conv[] }>("/dm");
-      items = r.items;
-      if ($dmKeys) await decryptPreviews();
+      await refresh();
     } finally {
       loading = false;
     }
+  }
+
+  async function refresh() {
+    try {
+      const r = await api<{ items: Conv[] }>("/dm");
+      items = r.items;
+      if ($dmKeys) await decryptPreviews();
+    } catch {}
+  }
+
+  function startPolling() {
+    stopPolling();
+    pollId = setInterval(() => {
+      if (document.visibilityState === "visible" && !needsPassphrase && !needsSetup) refresh();
+    }, 10000);
+  }
+  function stopPolling() {
+    if (pollId) { clearInterval(pollId); pollId = null; }
+  }
+  function onVis() {
+    if (document.visibilityState === "visible" && !needsPassphrase && !needsSetup) refresh();
   }
 
   async function init() {
@@ -80,7 +100,15 @@
     }
   }
 
-  onMount(init);
+  onMount(() => {
+    init();
+    startPolling();
+    document.addEventListener("visibilitychange", onVis);
+  });
+  onDestroy(() => {
+    stopPolling();
+    if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVis);
+  });
 
   $: if (needsSetup) goto("/dm/setup");
 </script>

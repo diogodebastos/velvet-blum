@@ -10,21 +10,26 @@
   import "../app.css";
 
   const unread = writable(0);
+  const dmUnread = writable(0);
   let menuOpen = false;
   let intervalId: ReturnType<typeof setInterval> | null = null;
 
   async function refreshUnread() {
-    if (!$me) { unread.set(0); return; }
+    if (!$me) { unread.set(0); dmUnread.set(0); return; }
     try {
-      const r = await api<{ count: number }>("/notifications/unread-count");
-      unread.set(r.count);
-    } catch { unread.set(0); }
+      const [n, d] = await Promise.all([
+        api<{ count: number }>("/notifications/unread-count"),
+        api<{ count: number }>("/dm/unread-count"),
+      ]);
+      unread.set(n.count);
+      dmUnread.set(d.count);
+    } catch { unread.set(0); dmUnread.set(0); }
   }
 
   function startPolling() {
     stopPolling();
     refreshUnread();
-    intervalId = setInterval(refreshUnread, 60000);
+    intervalId = setInterval(refreshUnread, 15000);
   }
   function stopPolling() {
     if (intervalId) { clearInterval(intervalId); intervalId = null; }
@@ -107,8 +112,9 @@
 
     <div class="right">
       {#if $me}
-        <a href="/dm" class="compose messages" aria-label="Messages" title="Messages (m)">
+        <a href="/dm" class="compose messages" aria-label="Messages{$dmUnread ? `, ${$dmUnread} unread` : ''}" title="Messages (m)">
           <span class="plus" aria-hidden="true">✉</span><span class="lab">Messages</span>
+          {#if $dmUnread > 0}<span class="badge">{$dmUnread}</span>{/if}
         </a>
         <a href="/compose" class="compose" aria-label="Compose post" title="Compose (c)">
           <span class="plus" aria-hidden="true">＋</span><span class="lab">Compose</span>
@@ -136,6 +142,7 @@
               </a>
               <a role="menuitem" href="/dm" on:click={() => menuOpen = false}>
                 <span class="num">03</span><span class="lab">Messages</span>
+                {#if $dmUnread > 0}<span class="badge">{$dmUnread}</span>{/if}
               </a>
               <a role="menuitem" href="/settings" on:click={() => menuOpen = false}>
                 <span class="num">04</span><span class="lab">Settings</span>
@@ -176,8 +183,11 @@
       <span class="g" aria-hidden="true">◇</span>
       <span class="t">Explore</span>
     </a>
-    <a href="/dm" class:active={pathname.startsWith('/dm')} aria-label="Messages">
-      <span class="g" aria-hidden="true">✉</span>
+    <a href="/dm" class:active={pathname.startsWith('/dm')} aria-label="Messages{$dmUnread ? `, ${$dmUnread} unread` : ''}">
+      <span class="g" aria-hidden="true">
+        ✉
+        {#if $dmUnread > 0}<span class="tab-dot"></span>{/if}
+      </span>
       <span class="t">DMs</span>
     </a>
     <a href="/notifications" class:active={pathname.startsWith('/notifications')} aria-label="Notifications{$unread ? `, ${$unread} unread` : ''}">
@@ -276,6 +286,14 @@
   }
   .compose .plus { color: var(--vb-accent); font-size: 1rem; line-height: 0.6; }
   .compose:hover { border-color: var(--vb-ink); }
+  .compose .badge {
+    background: var(--vb-signal);
+    color: var(--vb-bg);
+    font-size: 0.62rem;
+    padding: 2px 6px;
+    font-weight: 700;
+    margin-left: 4px;
+  }
 
   .signin {
     color: var(--vb-ink);
