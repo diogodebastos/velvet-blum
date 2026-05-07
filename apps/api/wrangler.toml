@@ -18,6 +18,14 @@ id = "e4968d0643614df69333b5a37a7a487e"
 binding = "MEDIA"
 bucket_name = "velvet-blum-media"
 
+[[durable_objects.bindings]]
+name = "CONVERSATION"
+class_name = "ConversationDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ConversationDO"]
+
 [vars]
 APP_ORIGIN = "http://localhost:5173"
 MEDIA_PUBLIC_BASE = "http://localhost:8787/media"
@@ -46,6 +54,14 @@ id = "e4968d0643614df69333b5a37a7a487e"
 binding = "MEDIA"
 bucket_name = "velvet-blum-media"
 
+[[env.production.durable_objects.bindings]]
+name = "CONVERSATION"
+class_name = "ConversationDO"
+
+[[env.production.migrations]]
+tag = "v1"
+new_sqlite_classes = ["ConversationDO"]
+
 [env.production.vars]
 APP_ORIGIN = "https://velvet-blum.pages.dev"
 MEDIA_PUBLIC_BASE = "https://velvet-blum-api.diogobastos.workers.dev/media"
@@ -71,6 +87,14 @@ id = "e4968d0643614df69333b5a37a7a487e"
 [[env.staging.r2_buckets]]
 binding = "MEDIA"
 bucket_name = "velvet-blum-media"
+
+[[env.staging.durable_objects.bindings]]
+name = "CONVERSATION"
+class_name = "ConversationDO"
+
+[[env.staging.migrations]]
+tag = "v1"
+new_sqlite_classes = ["ConversationDO"]
 
 [env.staging.vars]
 APP_ORIGIN = "https://staging.velvet-blum.pages.dev"

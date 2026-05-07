@@ -1,0 +1,149 @@
+<script lang="ts">
+  import { onMount } from "svelte";
+  import { goto } from "$app/navigation";
+  import { api } from "$lib/api";
+  import Avatar from "$lib/Avatar.svelte";
+  import MetaLabel from "$lib/MetaLabel.svelte";
+  import { relativeTime } from "$lib/time";
+  import { dmKeys, hydrateFromCache, fetchOwnBundle, unlock } from "$lib/dmSession";
+  import { openSealed } from "$lib/crypto";
+
+  interface Conv {
+    id: string;
+    peer: { id: string; handle: string; displayName: string; avatarUrl: string | null; publicKey: string | null } | null;
+    lastMessage: {
+      id: string; senderId: string; ciphertext: string; ciphertextSelf: string | null; createdAt: number;
+    } | null;
+    unreadCount: number;
+  }
+
+  let items: Conv[] = [];
+  let loading = true;
+  let needsSetup = false;
+  let needsPassphrase = false;
+  let pass = "";
+  let unlockErr = "";
+  let unlocking = false;
+  let previews: Record<string, string> = {};
+
+  async function decryptPreviews() {
+    const k = $dmKeys;
+    if (!k) return;
+    const next: Record<string, string> = {};
+    for (const c of items) {
+      const m = c.lastMessage;
+      if (!m) continue;
+      const ct = m.senderId === c.peer?.id ? m.ciphertext : m.ciphertextSelf;
+      if (!ct) continue;
+      try {
+        next[c.id] = await openSealed(ct, k.publicKey, k.privateKey);
+      } catch {
+        next[c.id] = "[locked]";
+      }
+    }
+    previews = next;
+  }
+
+  async function load() {
+    loading = true;
+    try {
+      const r = await api<{ items: Conv[] }>("/dm");
+      items = r.items;
+      if ($dmKeys) await decryptPreviews();
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function init() {
+    const cached = await hydrateFromCache();
+    if (!cached) {
+      const bundle = await fetchOwnBundle();
+      if (!bundle) { needsSetup = true; return; }
+      needsPassphrase = true;
+    }
+    await load();
+  }
+
+  async function doUnlock() {
+    unlockErr = "";
+    unlocking = true;
+    try {
+      await unlock(pass);
+      pass = "";
+      needsPassphrase = false;
+      await load();
+    } catch (e) {
+      unlockErr = "Wrong passphrase or corrupted key.";
+    } finally {
+      unlocking = false;
+    }
+  }
+
+  onMount(init);
+
+  $: if (needsSetup) goto("/dm/setup");
+</script>
+
+<section class="vb-shell dm-list">
+  <header class="head">
+    <MetaLabel>Encrypted DMs</MetaLabel>
+    <h1 class="vb-display caps">Messages.</h1>
+  </header>
+
+  {#if needsPassphrase}
+    <form class="unlock" on:submit|preventDefault={doUnlock}>
+      <p class="lede">Enter your passphrase to unlock DMs on this device.</p>
+      <input type="password" bind:value={pass} placeholder="Passphrase" autocomplete="current-password" required />
+      {#if unlockErr}<p class="err">{unlockErr}</p>{/if}
+      <button type="submit" disabled={unlocking}>{unlocking ? "Unlocking…" : "Unlock"}</button>
+    </form>
+  {:else if loading}
+    <p class="empty">— Loading…</p>
+  {:else if !items.length}
+    <p class="empty">— No conversations yet. Visit a profile and tap “Message”.</p>
+  {:else}
+    <ul class="list">
+      {#each items as c}
+        {#if c.peer}
+          <li>
+            <a class="row" href="/dm/{c.peer.handle}">
+              <Avatar url={c.peer.avatarUrl} handle={c.peer.handle} size={40} ring="rule" />
+              <div class="meta">
+                <div class="top">
+                  <span class="name">{c.peer.displayName}</span>
+                  <span class="handle">@{c.peer.handle}</span>
+                  {#if c.lastMessage}<span class="time">{relativeTime(c.lastMessage.createdAt)}</span>{/if}
+                </div>
+                <div class="prev">
+                  {previews[c.id] ?? (c.lastMessage ? "[locked]" : "—")}
+                </div>
+              </div>
+              {#if c.unreadCount > 0}<span class="unread">{c.unreadCount}</span>{/if}
+            </a>
+          </li>
+        {/if}
+      {/each}
+    </ul>
+  {/if}
+</section>
+
+<style>
+  .dm-list { padding-top: 24px; padding-bottom: 64px; }
+  .head { margin-bottom: 24px; }
+  .empty { color: var(--vb-mute); }
+  .unlock { display: grid; gap: 12px; max-width: 420px; }
+  .unlock input { padding: 10px 12px; background: var(--vb-bg-elev); border: 1px solid var(--vb-rule); color: var(--vb-ink); }
+  .unlock button { padding: 10px 16px; background: var(--vb-accent); border: 0; color: var(--vb-bg); font-family: var(--vb-font-mono); text-transform: uppercase; letter-spacing: var(--vb-track-wider); cursor: pointer; }
+  .err { color: var(--vb-signal); font-size: 0.85rem; }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--vb-rule-soft); text-decoration: none; color: var(--vb-ink); }
+  .row:hover { background: var(--vb-bg-sink); }
+  .meta { flex: 1; min-width: 0; }
+  .top { display: flex; gap: 8px; align-items: baseline; }
+  .name { font-weight: 600; }
+  .handle { color: var(--vb-mute); font-family: var(--vb-font-mono); font-size: 0.78rem; }
+  .time { margin-left: auto; color: var(--vb-mute); font-family: var(--vb-font-mono); font-size: 0.7rem; }
+  .prev { color: var(--vb-mute); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .unread { background: var(--vb-signal); color: var(--vb-bg); padding: 2px 8px; font-family: var(--vb-font-mono); font-size: 0.72rem; font-weight: 700; }
+</style>

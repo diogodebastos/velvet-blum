@@ -7,6 +7,7 @@ export interface Env {
   RESEND_API_KEY?: string;
   SESSION_SECRET: string;
   INVITE_SECRET?: string;
+  CONVERSATION: DurableObjectNamespace;
 }
 
 export type AppContext = {

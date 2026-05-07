@@ -51,3 +51,5 @@ pnpm dev
 4. `/compose` → post text/photo
 5. Repeat with second email in incognito → follow first user from `/u/<handle>`
 6. Visit `/u/<other-handle>/lens` → see their feed, copy accounts
+7. Have both users follow each other, then `/dm/setup` on each → set passphrase
+8. Open `/dm/<handle>` → send a message; ciphertext lands in `dm_messages` (server cannot read), recipient gets it live over WebSocket

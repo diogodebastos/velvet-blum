@@ -15,6 +15,9 @@ import admin from "./routes/admin";
 import notifications from "./routes/notifications";
 import safety from "./routes/safety";
 import curation from "./routes/curation";
+import dm from "./routes/dm";
+
+export { ConversationDO } from "./dm/ConversationDO";
 
 const app = new Hono<AppContext>();
 
@@ -42,6 +45,7 @@ app.route("/", admin);
 app.route("/", notifications);
 app.route("/", safety);
 app.route("/", curation);
+app.route("/", dm);
 
 app.notFound((c) => c.json({ error: "not found" }, 404));
 app.onError((err, c) => {

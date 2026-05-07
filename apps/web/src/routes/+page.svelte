@@ -77,8 +77,8 @@
       </article>
       <article>
         <span class="num">III.</span>
-        <h3>Tags, not topics</h3>
-        <p>A loose taxonomy of <code>#hashtags</code> threads conversations together without forcing communities or groups. Lightweight by design.</p>
+        <h3>End-to-end encrypted DMs</h3>
+        <p>Direct messages are sealed on your device with a key only you hold. The server stores ciphertext — we can't read your conversations, and neither can anyone else.</p>
       </article>
       <article>
         <span class="num">IV.</span>

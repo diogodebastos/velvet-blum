@@ -132,6 +132,38 @@ export const lensLog = sqliteTable("lens_log", {
   userTimeIdx: index("lens_log_user_time_idx").on(t.userId, t.lastAt),
 }));
 
+export const userKeys = sqliteTable("user_keys", {
+  userId: text("user_id").primaryKey().references(() => users.id),
+  publicKey: text("public_key").notNull(),
+  wrappedPrivKey: text("wrapped_priv_key").notNull(),
+  kdfSalt: text("kdf_salt").notNull(),
+  kdfParams: text("kdf_params").notNull(),
+  createdAt: integer("created_at").notNull(),
+});
+
+export const conversations = sqliteTable("conversations", {
+  id: text("id").primaryKey(),
+  userAId: text("user_a_id").notNull().references(() => users.id),
+  userBId: text("user_b_id").notNull().references(() => users.id),
+  lastMessageAt: integer("last_message_at"),
+  createdAt: integer("created_at").notNull(),
+}, (t) => ({
+  userAIdx: index("conversations_user_a_idx").on(t.userAId, t.lastMessageAt),
+  userBIdx: index("conversations_user_b_idx").on(t.userBId, t.lastMessageAt),
+}));
+
+export const dmMessages = sqliteTable("dm_messages", {
+  id: text("id").primaryKey(),
+  conversationId: text("conversation_id").notNull().references(() => conversations.id),
+  senderId: text("sender_id").notNull().references(() => users.id),
+  ciphertext: text("ciphertext").notNull(),
+  ciphertextSelf: text("ciphertext_self"),
+  createdAt: integer("created_at").notNull(),
+  readAt: integer("read_at"),
+}, (t) => ({
+  convTimeIdx: index("dm_messages_conv_time_idx").on(t.conversationId, t.createdAt),
+}));
+
 export const magicLinks = sqliteTable("magic_links", {
   token: text("token").primaryKey(),
   email: text("email").notNull(),

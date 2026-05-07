@@ -127,11 +127,14 @@
                 <span class="num">02</span><span class="lab">Notifs</span>
                 {#if $unread > 0}<span class="badge">{$unread}</span>{/if}
               </a>
+              <a role="menuitem" href="/dm" on:click={() => menuOpen = false}>
+                <span class="num">03</span><span class="lab">Messages</span>
+              </a>
               <a role="menuitem" href="/settings" on:click={() => menuOpen = false}>
-                <span class="num">03</span><span class="lab">Settings</span>
+                <span class="num">04</span><span class="lab">Settings</span>
               </a>
               <button role="menuitem" type="button" on:click={signOut}>
-                <span class="num">04</span><span class="lab">Sign out</span>
+                <span class="num">05</span><span class="lab">Sign out</span>
               </button>
             </div>
           {/if}

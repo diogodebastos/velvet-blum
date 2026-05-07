@@ -57,3 +57,50 @@ export interface FeedResponse {
   cursor: string | null;
   lens: { handle: string; readOnly: boolean } | null;
 }
+
+const b64 = z.string().min(1).max(8192).regex(/^[A-Za-z0-9+/=_-]+$/);
+
+export const KeyBundleUpload = z.object({
+  publicKey: b64,
+  wrappedPrivKey: b64,
+  kdfSalt: b64,
+  kdfParams: z.string().min(1).max(512),
+});
+
+export const MessageSend = z.object({
+  ciphertext: b64,
+  ciphertextSelf: b64.optional(),
+});
+
+export const MessagesRead = z.object({
+  upTo: z.number().int().nonnegative(),
+});
+
+export interface PublicKey {
+  userId: string;
+  handle: string;
+  publicKey: string;
+}
+
+export interface DMMessage {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  ciphertext: string;
+  ciphertextSelf: string | null;
+  createdAt: number;
+  readAt: number | null;
+}
+
+export interface DMConversation {
+  id: string;
+  peer: {
+    id: string;
+    handle: string;
+    displayName: string;
+    avatarUrl: string | null;
+    publicKey: string | null;
+  };
+  lastMessage: DMMessage | null;
+  unreadCount: number;
+}
