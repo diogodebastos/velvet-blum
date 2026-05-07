@@ -364,17 +364,20 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 4px;
       padding: 8px 4px 10px;
       color: var(--vb-mute);
       text-decoration: none;
+      min-height: 60px;
+    }
+    .tabbar a .g { font-size: 1.15rem; line-height: 1; position: relative; }
+    .tabbar a .t {
       font-family: var(--vb-font-mono);
-      font-size: 0.6rem;
+      font-size: 0.62rem;
       letter-spacing: var(--vb-track-wide);
       text-transform: uppercase;
-      min-height: 56px;
+      line-height: 1;
     }
-    .tabbar a .g { font-size: 1.1rem; line-height: 1; position: relative; }
     .tabbar a:hover { color: var(--vb-ink); }
     .tabbar a.active { color: var(--vb-accent); }
     .tabbar a.active::before {
@@ -444,8 +447,7 @@
   }
   @media (max-width: 380px) {
     .links a .num { display: none; }
-    .tabbar a .t { display: none; }
-    .tabbar a { min-height: 50px; }
+    .tabbar a .t { font-size: 0.58rem; letter-spacing: var(--vb-track-snug); }
   }
 
   .foot {
