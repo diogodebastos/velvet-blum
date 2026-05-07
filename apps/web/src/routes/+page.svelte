@@ -10,11 +10,12 @@
 {#if $me}
   <section class="vb-shell home-feed">
     <header class="home-head">
-      <MetaLabel prefix="№.001">— Curated by people, not algorithms</MetaLabel>
-      <h1 class="vb-display">
-        Good to see you,
-        <span class="hand">@{$me.handle}.</span>
-      </h1>
+      <p class="hi">
+        <span class="k">№.001</span>
+        <span class="sep">·</span>
+        <span>Good to see you,</span>
+        <span class="hand">@{$me.handle}</span>
+      </p>
     </header>
 
     <Rule label="Feed" align="left" />
@@ -44,14 +45,7 @@
 
       <div class="cta">
         <Button variant="primary" href="/signin">Get in →</Button>
-        <Button variant="link" href="/explore">Explore curators</Button>
-      </div>
-
-      <div class="margin">
-        <span class="m-row"><span class="k">01</span> No algorithm</span>
-        <span class="m-row"><span class="k">02</span> No ads, ever</span>
-        <span class="m-row"><span class="k">03</span> Adopt by trust</span>
-        <span class="m-row"><span class="k">04</span> Read-only lenses</span>
+        <a class="cta-secondary" href="/explore">Explore curators</a>
       </div>
     </div>
 
@@ -88,26 +82,33 @@
 
 <style>
   /* ---------- signed-in home ---------- */
-  .home-feed { padding-top: var(--vb-space-6); padding-bottom: var(--vb-space-7); }
-  .home-head { margin-bottom: var(--vb-space-5); display: flex; flex-direction: column; gap: var(--vb-space-3); }
-  .home-head h1 {
+  .home-feed { padding-top: var(--vb-space-5); padding-bottom: var(--vb-space-7); }
+  .home-head { margin-bottom: var(--vb-space-3); }
+  .hi {
     margin: 0;
-    font-size: clamp(2.4rem, 6vw, var(--vb-step-5));
-    line-height: 0.98;
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+    font-family: var(--vb-font-mono);
+    font-size: 0.78rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    color: var(--vb-mute);
   }
-  .home-head h1 { color: var(--vb-ink); }
-  .home-head .hand { color: var(--vb-accent); }
+  .hi .k { color: var(--vb-mute); }
+  .hi .sep { color: var(--vb-mute-soft); }
+  .hi .hand { color: var(--vb-accent); }
 
   /* ---------- signed-out hero ---------- */
   .hero { padding-top: var(--vb-space-7); padding-bottom: var(--vb-space-7); }
   .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
-    gap: var(--vb-space-6);
+    grid-template-columns: 1fr;
+    gap: var(--vb-space-5);
     align-items: start;
   }
   .meta {
-    grid-column: 1 / -1;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -124,8 +125,7 @@
   }
 
   .title {
-    grid-column: 1;
-    margin: var(--vb-space-5) 0 0;
+    margin: var(--vb-space-3) 0 0;
     font-family: var(--vb-font-display);
     font-weight: 900;
     font-size: clamp(3.6rem, 16vw, var(--vb-step-7));
@@ -135,15 +135,14 @@
     text-transform: uppercase;
   }
   .title .line { display: block; }
-  .title .one { animation: vb-fade-up 0.8s var(--vb-ease-out) both; }
-  .title .two { animation: vb-fade-up 0.8s 0.12s var(--vb-ease-out) both; padding-left: 0.6em; }
+  .title .one { animation: vb-fade-up 0.32s var(--vb-ease-out) both; }
+  .title .two { animation: vb-fade-up 0.32s 0.08s var(--vb-ease-out) both; padding-left: 0.6em; }
   .title .stop { color: var(--vb-signal); }
 
   .lede {
-    grid-column: 1;
     max-width: 56ch;
-    margin-top: var(--vb-space-5);
-    animation: vb-fade-up 0.8s 0.36s var(--vb-ease-out) both;
+    margin-top: var(--vb-space-4);
+    animation: vb-fade-up 0.32s 0.16s var(--vb-ease-out) both;
   }
   .dek {
     margin: 0;
@@ -163,77 +162,27 @@
   }
 
   .cta {
-    grid-column: 1;
     display: flex;
     align-items: center;
     gap: 22px;
     margin-top: var(--vb-space-5);
-    animation: vb-fade-up 0.8s 0.5s var(--vb-ease-out) both;
+    animation: vb-fade-up 0.32s 0.24s var(--vb-ease-out) both;
   }
-
-  .margin {
-    grid-column: 2;
-    grid-row: 2 / span 3;
-    align-self: stretch;
-    margin-top: var(--vb-space-5);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: var(--vb-space-3);
-    padding-left: 28px;
-  }
-  .m-row {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    font-family: var(--vb-font-display);
-    font-weight: 700;
-    font-size: clamp(1.1rem, 1.6vw, var(--vb-step-2));
-    line-height: 1.1;
-    letter-spacing: var(--vb-track-snug);
-    text-transform: none;
-    color: var(--vb-ink);
-    opacity: 0;
-    animation: vb-fade-up 0.7s var(--vb-ease-out) forwards;
-  }
-  .m-row::before {
-    content: "";
-    position: absolute;
-    left: -28px;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--vb-accent);
-    transform: scaleY(0);
-    transform-origin: top;
-    animation: vb-mark-grow 0.55s var(--vb-ease-out) forwards;
-  }
-  .m-row:nth-child(1) { animation-delay: 0.7s; }
-  .m-row:nth-child(2) { animation-delay: 0.85s; }
-  .m-row:nth-child(3) { animation-delay: 1.0s; }
-  .m-row:nth-child(4) { animation-delay: 1.15s; }
-  .m-row:nth-child(1)::before { animation-delay: 0.75s; }
-  .m-row:nth-child(2)::before { animation-delay: 0.9s; background: var(--vb-accent); }
-  .m-row:nth-child(3)::before { animation-delay: 1.05s; }
-  .m-row:nth-child(4)::before { animation-delay: 1.2s; background: var(--vb-signal); }
-  .m-row .k {
+  .cta-secondary {
+    color: var(--vb-mute);
     font-family: var(--vb-font-mono);
-    font-weight: 500;
-    font-size: 0.66rem;
+    font-size: 0.74rem;
     letter-spacing: var(--vb-track-wider);
     text-transform: uppercase;
-    color: var(--vb-mute);
+    text-decoration: none;
+    border-bottom: 1px solid var(--vb-rule);
+    padding-bottom: 2px;
+    transition: color var(--vb-dur-fast) var(--vb-ease), border-color var(--vb-dur-fast) var(--vb-ease);
   }
-  .m-row:nth-child(2) .k { color: var(--vb-accent); }
-  .m-row:nth-child(4) .k { color: var(--vb-signal); }
+  .cta-secondary:hover { color: var(--vb-accent); border-bottom-color: var(--vb-accent); }
 
-  @keyframes vb-mark-grow {
-    from { transform: scaleY(0); }
-    to   { transform: scaleY(1); }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .m-row, .m-row::before { animation: none; opacity: 1; transform: none; }
+    .title .one, .title .two, .lede, .cta { animation: none; opacity: 1; transform: none; }
   }
 
   .thesis {
@@ -280,17 +229,6 @@
   }
 
   @media (max-width: 880px) {
-    .grid { grid-template-columns: 1fr; }
-    .margin {
-      grid-column: 1;
-      grid-row: auto;
-      padding-left: 0;
-      border-left: 0;
-      border-top: 1px solid var(--vb-rule);
-      padding-top: 18px;
-    }
-    .m-row { padding-left: 18px; }
-    .m-row::before { left: 0; }
     .thesis { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 540px) {

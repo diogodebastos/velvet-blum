@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import { writable } from "svelte/store";
+  import { goto } from "$app/navigation";
   import { page } from "$app/stores";
   import { me, refreshMe } from "$lib/session";
   import { api } from "$lib/api";
@@ -9,6 +10,8 @@
   import "../app.css";
 
   const unread = writable(0);
+  let menuOpen = false;
+  let intervalId: ReturnType<typeof setInterval> | null = null;
 
   async function refreshUnread() {
     if (!$me) { unread.set(0); return; }
@@ -18,14 +21,64 @@
     } catch { unread.set(0); }
   }
 
+  function startPolling() {
+    stopPolling();
+    refreshUnread();
+    intervalId = setInterval(refreshUnread, 60000);
+  }
+  function stopPolling() {
+    if (intervalId) { clearInterval(intervalId); intervalId = null; }
+  }
+  function onVisibility() {
+    if (document.visibilityState === "visible") startPolling();
+    else stopPolling();
+  }
+
+  function onKeydown(e: KeyboardEvent) {
+    if (!$me) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "c" || e.key === "C") {
+      e.preventDefault();
+      goto("/compose");
+    }
+  }
+
+  function onDocClick(e: MouseEvent) {
+    if (!menuOpen) return;
+    const t = e.target as HTMLElement | null;
+    if (t && t.closest(".avatar-menu-wrap")) return;
+    menuOpen = false;
+  }
+
   onMount(async () => {
     await refreshMe();
-    await refreshUnread();
-    setInterval(refreshUnread, 60000);
+    startPolling();
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("keydown", onKeydown);
+    document.addEventListener("click", onDocClick);
+  });
+
+  onDestroy(() => {
+    stopPolling();
+    if (typeof document !== "undefined") {
+      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("click", onDocClick);
+    }
+    if (typeof window !== "undefined") {
+      window.removeEventListener("keydown", onKeydown);
+    }
   });
 
   $: pathname = $page.url.pathname;
   $: if ($me) refreshUnread();
+
+  async function signOut() {
+    try { await api("/auth/logout", { method: "POST" }); } catch {}
+    menuOpen = false;
+    location.href = "/";
+  }
 </script>
 
 <svelte:head>
@@ -46,26 +99,43 @@
       <a href="/search" class:active={pathname.startsWith('/search')}>
         <span class="num">02</span><span class="name">Search</span>
       </a>
-      {#if $me}
-        <a href="/notifications" class:active={pathname.startsWith('/notifications')}>
-          <span class="num">03</span>
-          <span class="name">Notifs</span>
-          {#if $unread > 0}<span class="bell-dot" aria-label="{$unread} unread"></span>{/if}
-        </a>
-        <a href="/settings" class:active={pathname.startsWith('/settings')}>
-          <span class="num">04</span><span class="name">Settings</span>
-        </a>
-      {/if}
     </nav>
 
     <div class="right">
       {#if $me}
-        <a href="/compose" class="compose" title="Compose">
-          <span class="plus">＋</span><span class="lab">Compose</span>
+        <a href="/compose" class="compose" aria-label="Compose post" title="Compose (c)">
+          <span class="plus" aria-hidden="true">＋</span><span class="lab">Compose</span>
         </a>
-        <a href="/u/{$me.handle}" class="me" title={$me.handle}>
-          <Avatar url={$me.avatarKey ? `/api/media/${$me.avatarKey}` : null} handle={$me.handle} size={30} ring="rule" />
-        </a>
+        <div class="avatar-menu-wrap">
+          <button
+            type="button"
+            class="me"
+            aria-label="Account menu for @{$me.handle}"
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            on:click={() => menuOpen = !menuOpen}
+          >
+            <Avatar url={$me.avatarKey ? `/api/media/${$me.avatarKey}` : null} handle={$me.handle} size={30} ring="rule" />
+            {#if $unread > 0}<span class="me-dot" aria-label="{$unread} unread notifications"></span>{/if}
+          </button>
+          {#if menuOpen}
+            <div class="amenu" role="menu">
+              <a role="menuitem" href="/u/{$me.handle}" on:click={() => menuOpen = false}>
+                <span class="num">01</span><span class="lab">Profile</span>
+              </a>
+              <a role="menuitem" href="/notifications" on:click={() => menuOpen = false}>
+                <span class="num">02</span><span class="lab">Notifs</span>
+                {#if $unread > 0}<span class="badge">{$unread}</span>{/if}
+              </a>
+              <a role="menuitem" href="/settings" on:click={() => menuOpen = false}>
+                <span class="num">03</span><span class="lab">Settings</span>
+              </a>
+              <button role="menuitem" type="button" on:click={signOut}>
+                <span class="num">04</span><span class="lab">Sign out</span>
+              </button>
+            </div>
+          {/if}
+        </div>
       {:else}
         <a href="/signin" class="signin">
           Sign in →
@@ -73,21 +143,43 @@
       {/if}
     </div>
   </div>
-
-  <div class="ticker" aria-hidden="true">
-    <span class="dot"></span>
-    <div class="clip">
-      <div class="track">
-        <span>Velvet Blum · №.001 · A curated network · Est. 2026 · MMXXVI ·&nbsp;</span>
-        <span>Velvet Blum · №.001 · A curated network · Est. 2026 · MMXXVI ·&nbsp;</span>
-      </div>
-    </div>
-  </div>
 </header>
 
 <main>
   <slot />
 </main>
+
+{#if $me}
+  <a href="/compose" class="fab" aria-label="Compose post" title="Compose (c)">
+    <span aria-hidden="true">＋</span>
+  </a>
+
+  <nav class="tabbar" aria-label="primary mobile">
+    <a href="/" class:active={pathname === '/'} aria-label="Home">
+      <span class="g" aria-hidden="true">◐</span>
+      <span class="t">Home</span>
+    </a>
+    <a href="/explore" class:active={pathname.startsWith('/explore')} aria-label="Explore">
+      <span class="g" aria-hidden="true">◇</span>
+      <span class="t">Explore</span>
+    </a>
+    <a href="/search" class:active={pathname.startsWith('/search')} aria-label="Search">
+      <span class="g" aria-hidden="true">⌕</span>
+      <span class="t">Search</span>
+    </a>
+    <a href="/notifications" class:active={pathname.startsWith('/notifications')} aria-label="Notifications{$unread ? `, ${$unread} unread` : ''}">
+      <span class="g" aria-hidden="true">
+        ◉
+        {#if $unread > 0}<span class="tab-dot"></span>{/if}
+      </span>
+      <span class="t">Notifs</span>
+    </a>
+    <a href="/u/{$me.handle}" class:active={pathname.startsWith('/u/')} aria-label="Profile">
+      <span class="g" aria-hidden="true">○</span>
+      <span class="t">You</span>
+    </a>
+  </nav>
+{/if}
 
 <footer class="foot">
   <div class="vb-shell foot-grid">
@@ -145,21 +237,14 @@
   .links a .num { color: var(--vb-mute); font-weight: 400; }
   .links a:hover { color: var(--vb-accent); }
   .links a:hover .num { color: var(--vb-accent); }
-  .links a.active { color: var(--vb-accent); }
+  .links a.active { color: var(--vb-accent); font-weight: 700; }
   .links a.active .num { color: var(--vb-accent); }
   .links a.active::after {
     content: '';
     position: absolute;
     left: 0; right: 0; bottom: 0;
-    height: 1px;
+    height: 2px;
     background: var(--vb-accent);
-  }
-  .bell-dot {
-    width: 6px; height: 6px;
-    background: var(--vb-signal);
-    border-radius: 50%;
-    margin-left: 4px;
-    transform: translateY(-0.6em);
   }
 
   .compose {
@@ -192,56 +277,172 @@
   }
   .signin:hover { border-bottom-color: var(--vb-accent); color: var(--vb-accent); }
 
-  .me { display: inline-flex; }
-
-  .ticker {
+  .avatar-menu-wrap { position: relative; display: inline-flex; }
+  .me {
     position: relative;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+  }
+  .me-dot {
+    position: absolute;
+    top: -2px; right: -2px;
+    width: 8px; height: 8px;
+    background: var(--vb-signal);
+    border-radius: 50%;
+    border: 2px solid var(--vb-bg);
+  }
+
+  .amenu {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 30;
+    min-width: 180px;
+    background: var(--vb-bg-elev);
+    border: 1px solid var(--vb-rule);
+    padding: 4px;
+    display: flex;
+    flex-direction: column;
+  }
+  .amenu a, .amenu button {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 6px var(--vb-gutter);
-    border-top: 1px solid var(--vb-rule-soft);
-    overflow: hidden;
-    white-space: nowrap;
-    color: var(--vb-mute);
+    gap: 10px;
+    background: transparent;
+    border: 0;
+    color: var(--vb-ink);
+    padding: 10px 12px;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
     font-family: var(--vb-font-mono);
-    font-size: 0.66rem;
+    font-size: 0.7rem;
     letter-spacing: var(--vb-track-wider);
     text-transform: uppercase;
   }
-  .ticker .dot {
-    width: 6px; height: 6px;
+  .amenu .num { color: var(--vb-mute); }
+  .amenu .lab { flex: 1; }
+  .amenu .badge {
     background: var(--vb-signal);
-    border-radius: 50%;
-    flex-shrink: 0;
-    animation: vb-shimmer 2.4s var(--vb-ease) infinite;
+    color: var(--vb-bg);
+    font-size: 0.62rem;
+    padding: 2px 6px;
+    font-weight: 700;
   }
-  .ticker { overflow: hidden; }
-  .ticker .clip {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
-            mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
-  }
-  .ticker .track {
-    display: flex;
-    flex-wrap: nowrap;
-    white-space: nowrap;
-    width: max-content;
-    animation: tickslide 70s linear infinite;
-  }
-  .ticker .track > span {
-    flex-shrink: 0;
-    padding-right: 18px;
-  }
-  @keyframes tickslide {
-    from { transform: translate3d(0, 0, 0); }
-    to   { transform: translate3d(-50%, 0, 0); }
-  }
+  .amenu a:hover, .amenu button:hover { background: var(--vb-bg-sink); color: var(--vb-accent); }
+  .amenu a:hover .num, .amenu button:hover .num { color: var(--vb-accent); }
 
   main {
     min-height: calc(100vh - 200px);
+  }
+
+  /* mobile bottom tab bar */
+  .tabbar { display: none; }
+  .fab { display: none; }
+
+  @media (max-width: 820px) {
+    main { padding-bottom: 64px; }
+
+    .tabbar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 25;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: color-mix(in oklab, var(--vb-bg) 96%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--vb-rule);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+    .tabbar a {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 4px 10px;
+      color: var(--vb-mute);
+      text-decoration: none;
+      font-family: var(--vb-font-mono);
+      font-size: 0.6rem;
+      letter-spacing: var(--vb-track-wide);
+      text-transform: uppercase;
+      min-height: 56px;
+    }
+    .tabbar a .g { font-size: 1.1rem; line-height: 1; position: relative; }
+    .tabbar a:hover { color: var(--vb-ink); }
+    .tabbar a.active { color: var(--vb-accent); }
+    .tabbar a.active::before {
+      content: '';
+      position: absolute;
+      left: 30%; right: 30%;
+      top: 0;
+      height: 2px;
+      background: var(--vb-accent);
+    }
+    .tab-dot {
+      position: absolute;
+      top: -2px; right: -6px;
+      width: 6px; height: 6px;
+      background: var(--vb-signal);
+      border-radius: 50%;
+    }
+
+    .fab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: fixed;
+      right: 18px;
+      bottom: calc(72px + env(safe-area-inset-bottom, 0));
+      z-index: 26;
+      width: 52px; height: 52px;
+      background: var(--vb-accent);
+      color: var(--vb-bg);
+      border: 0;
+      border-radius: 50%;
+      font-size: 1.7rem;
+      line-height: 1;
+      text-decoration: none;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      transition: transform var(--vb-dur-fast) var(--vb-ease);
+    }
+    .fab:hover { transform: scale(1.05); }
+
+    /* hide top compose + avatar dropdown on mobile (use FAB + tabbar) */
+    .compose { display: none; }
+
+    .bar {
+      grid-template-columns: 1fr auto;
+      grid-template-areas:
+        "brand right"
+        "links links";
+      gap: 10px 16px;
+      padding: 12px var(--vb-gutter) 0;
+    }
+    .left  { grid-area: brand; }
+    .right { grid-area: right; gap: 12px; }
+    .links {
+      grid-area: links;
+      gap: 18px;
+      padding: 8px 0 8px;
+      border-top: 1px solid var(--vb-rule-soft);
+      justify-content: flex-start;
+    }
+    .links a {
+      padding: 6px 0;
+      font-size: 0.74rem;
+    }
+  }
+  @media (max-width: 380px) {
+    .links a .num { display: none; }
+    .tabbar a .t { display: none; }
+    .tabbar a { min-height: 50px; }
   }
 
   .foot {
@@ -295,43 +496,4 @@
   }
   .foot .made .arrow { color: var(--vb-accent); }
   .foot .made:hover .who { color: var(--vb-accent); border-bottom-color: var(--vb-accent); }
-
-  @media (max-width: 820px) {
-    .bar {
-      grid-template-columns: 1fr auto;
-      grid-template-areas:
-        "brand right"
-        "links links";
-      gap: 10px 16px;
-      padding: 12px var(--vb-gutter) 0;
-    }
-    .left  { grid-area: brand; }
-    .right { grid-area: right; gap: 12px; }
-    .links {
-      grid-area: links;
-      gap: 4px;
-      padding: 8px 0 0;
-      margin: 0 calc(var(--vb-gutter) * -1);
-      padding-left: var(--vb-gutter);
-      padding-right: var(--vb-gutter);
-      overflow-x: auto;
-      scrollbar-width: none;
-      border-top: 1px solid var(--vb-rule-soft);
-      justify-content: space-between;
-      flex-wrap: nowrap;
-    }
-    .links::-webkit-scrollbar { display: none; }
-    .links a {
-      flex: 0 0 auto;
-      padding: 12px 4px;
-      font-size: 0.78rem;
-      letter-spacing: var(--vb-track-wide);
-    }
-    .links a .num { font-size: 0.66rem; }
-    .compose .lab { display: none; }
-    .compose { padding: 8px 10px; }
-  }
-  @media (max-width: 380px) {
-    .links a .num { display: none; }
-  }
 </style>

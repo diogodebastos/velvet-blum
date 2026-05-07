@@ -74,6 +74,15 @@
   const reactionGlyph: Record<string, string> = { like: '♡', fire: '△', eyes: '◎' };
   const reactionLabel: Record<string, string> = { like: 'like', fire: 'fire', eyes: 'seen' };
   $: isOwn = $me?.id === item.authorId;
+
+  function readingTime(text: string): string | null {
+    if (!text) return null;
+    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    if (words < 40) return null;
+    const mins = Math.max(1, Math.round(words / 220));
+    return `${mins} min read`;
+  }
+  $: rt = readingTime(item.body);
 </script>
 
 {#if !deleted}
@@ -91,6 +100,10 @@
           <time class="ts" title={new Date(item.createdAt * 1000).toLocaleString()}>
             {relativeTime(item.createdAt)}{#if item.editedAt}<span class="edited"> · edited</span>{/if}
           </time>
+          {#if rt}
+            <span class="dot">·</span>
+            <span class="rt">{rt}</span>
+          {/if}
         </span>
       </span>
     </a>
@@ -209,6 +222,7 @@
   .ts { color: var(--vb-mute); }
   .edited { color: var(--vb-mute-soft); }
   .dot { color: var(--vb-mute-soft); }
+  .rt { color: var(--vb-mute); }
 
   .follow {
     align-self: center;
