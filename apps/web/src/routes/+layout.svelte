@@ -93,11 +93,10 @@
   <div class="vb-shell foot-grid">
     <Brand href="/" variant="mark" size={0.85} />
     <span class="cite">Velvet Blum, MMXXVI · A curated network</span>
-    <span class="links">
-      <a href="/explore">Explore</a>
-      <a href="/search">Search</a>
-      <a href="/settings">Settings</a>
-    </span>
+    <a class="about-link" href="/about">About</a>
+    <a class="made" href="https://github.com/diogodebastos" target="_blank" rel="noopener noreferrer">
+      Made by <span class="who">db</span> <span class="arrow">↗</span>
+    </a>
   </div>
 </footer>
 
@@ -263,12 +262,24 @@
     text-transform: uppercase;
     color: var(--vb-mute);
   }
-  .foot .links {
+  .foot .about-link {
     margin-left: auto;
-    display: flex;
-    gap: 18px;
+    color: var(--vb-ink-soft);
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    text-decoration: none;
+    border-bottom: 1px solid var(--vb-rule);
+    padding-bottom: 1px;
+    transition: color var(--vb-dur-fast) var(--vb-ease), border-color var(--vb-dur-fast) var(--vb-ease);
   }
-  .foot .links a {
+  .foot .about-link:hover { color: var(--vb-accent); border-bottom-color: var(--vb-accent); }
+
+  .foot .made {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
     color: var(--vb-mute);
     font-family: var(--vb-font-mono);
     font-size: 0.7rem;
@@ -277,7 +288,13 @@
     text-decoration: none;
     transition: color var(--vb-dur-fast) var(--vb-ease);
   }
-  .foot .links a:hover { color: var(--vb-ink); }
+  .foot .made .who {
+    color: var(--vb-ink);
+    border-bottom: 1px solid var(--vb-rule);
+    transition: border-color var(--vb-dur-fast) var(--vb-ease), color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .foot .made .arrow { color: var(--vb-accent); }
+  .foot .made:hover .who { color: var(--vb-accent); border-bottom-color: var(--vb-accent); }
 
   @media (max-width: 820px) {
     .bar {

@@ -8,6 +8,13 @@
   import Field from "$lib/Field.svelte";
   import Rule from "$lib/Rule.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
+  import { themePref, type ThemePref } from "$lib/theme";
+
+  const themes: { id: ThemePref; label: string; hint: string }[] = [
+    { id: 'system', label: 'System', hint: 'Match OS' },
+    { id: 'dark',   label: 'Dark',   hint: 'Velvet'  },
+    { id: 'light',  label: 'Light',  hint: 'Bone'    },
+  ];
 
   let displayName = "";
   let bio = "";
@@ -96,6 +103,27 @@
           <Button variant="primary" on:click={save} disabled={saving}>
             {saving ? 'Saving…' : 'Save changes →'}
           </Button>
+        </div>
+
+        <div class="theme-zone">
+          <Rule label="Appearance" align="left" />
+          <div class="theme-row">
+            <span class="lab">Theme</span>
+            <div class="seg" role="radiogroup" aria-label="Theme">
+              {#each themes as t}
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={$themePref === t.id}
+                  class:active={$themePref === t.id}
+                  on:click={() => themePref.set(t.id)}
+                >
+                  <span class="seg-lab">{t.label}</span>
+                  <span class="seg-hint">{t.hint}</span>
+                </button>
+              {/each}
+            </div>
+          </div>
         </div>
 
         <div class="danger-zone">
@@ -189,6 +217,64 @@
   }
   .msg.err { color: var(--vb-danger); }
   .msg.err .dot { background: var(--vb-danger); }
+
+  .theme-zone {
+    margin-top: var(--vb-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--vb-space-3);
+  }
+  .theme-row {
+    display: flex;
+    align-items: center;
+    gap: var(--vb-space-3);
+    flex-wrap: wrap;
+  }
+  .theme-row .lab {
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    color: var(--vb-mute);
+    min-width: 80px;
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--vb-rule);
+  }
+  .seg button {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 10px 16px;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+    transition: background var(--vb-dur-fast) var(--vb-ease), color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .seg button + button { border-left: 1px solid var(--vb-rule); }
+  .seg button:hover { background: var(--vb-bg-elev); }
+  .seg button.active {
+    background: var(--vb-ink);
+    color: var(--vb-bg);
+  }
+  .seg .seg-lab {
+    font-family: var(--vb-font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: var(--vb-track-wide);
+    text-transform: uppercase;
+    color: inherit;
+  }
+  .seg .seg-hint {
+    font-family: var(--vb-font-mono);
+    font-size: 0.62rem;
+    letter-spacing: var(--vb-track-wide);
+    text-transform: uppercase;
+    color: var(--vb-mute);
+  }
+  .seg button.active .seg-hint { color: color-mix(in oklab, var(--vb-bg) 70%, var(--vb-ink)); }
 
   .danger-zone {
     margin-top: var(--vb-space-5);

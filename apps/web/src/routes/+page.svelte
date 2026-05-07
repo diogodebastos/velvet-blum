@@ -16,19 +16,6 @@
       </h1>
     </header>
 
-    <aside class="lens">
-      <span class="ribbon" aria-hidden="true">
-        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-      </span>
-      <div class="lens-body">
-        <span class="kicker">The Lens — your superpower here</span>
-        <p>
-          Visit anyone's profile and tap <em>Lens through @them</em> to see the world through their curated network.
-          Trust someone's taste? Adopt their accounts à la carte. <em>No algorithm. No ads.</em>
-        </p>
-      </div>
-    </aside>
-
     <Rule label="Feed" align="left" />
     <Feed endpoint="/feed" />
   </section>
@@ -110,56 +97,6 @@
   }
   .home-head h1 { color: var(--vb-ink); }
   .home-head .hand { color: var(--vb-accent); }
-
-  .lens {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 22px;
-    align-items: start;
-    margin: var(--vb-space-4) 0 var(--vb-space-6);
-    padding: 22px 0;
-    border-top: 1px solid var(--vb-rule);
-    border-bottom: 1px solid var(--vb-rule);
-  }
-  .ribbon {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 3px;
-    width: 60px;
-    padding-top: 6px;
-  }
-  .ribbon i {
-    height: 2px;
-    background: var(--vb-ink);
-    transform-origin: left;
-    animation: vb-rule-grow 0.6s var(--vb-ease-out) both;
-  }
-  .ribbon i:nth-child(1) { animation-delay: 0ms; }
-  .ribbon i:nth-child(2) { animation-delay: 60ms; }
-  .ribbon i:nth-child(3) { animation-delay: 120ms; }
-  .ribbon i:nth-child(4) { animation-delay: 180ms; }
-  .ribbon i:nth-child(5) { animation-delay: 240ms; width: 60%; }
-  .ribbon i:nth-child(6) { animation-delay: 300ms; }
-  .ribbon i:nth-child(7) { animation-delay: 360ms; background: var(--vb-accent); }
-  .ribbon i:nth-child(8) { animation-delay: 420ms; }
-
-  .lens-body { display: flex; flex-direction: column; gap: 8px; }
-  .lens .kicker {
-    font-family: var(--vb-font-mono);
-    font-size: 0.7rem;
-    letter-spacing: var(--vb-track-wider);
-    text-transform: uppercase;
-    color: var(--vb-mute);
-  }
-  .lens p {
-    margin: 0;
-    font-family: var(--vb-font-display);
-    font-size: var(--vb-step-2);
-    line-height: 1.35;
-    letter-spacing: var(--vb-track-snug);
-    color: var(--vb-ink-soft);
-  }
-  .lens em { color: var(--vb-accent); font-weight: 700; }
 
   /* ---------- signed-out hero ---------- */
   .hero { padding-top: var(--vb-space-7); padding-bottom: var(--vb-space-7); }
