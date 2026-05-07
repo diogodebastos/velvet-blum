@@ -13,29 +13,44 @@
     followsThem: boolean;
     following: { id: string; handle: string; displayName: string }[];
     followingCount: number;
+    lensingCount: number;
+    lensedCount: number;
     mutuals: { id: string; handle: string; displayName: string }[];
   }
+
+  type LensUser = { id: string; handle: string; displayName: string; avatarUrl: string | null };
 
   let profile: Profile | null = null;
   let err: string | null = null;
   let busy = false;
   let menuOpen = false;
-  let savedLens = false;
   let blocked = false;
+  let openList: "lensing" | "lensed" | null = null;
+  let listUsers: LensUser[] = [];
+  let listLoading = false;
+
+  async function toggleList(which: "lensing" | "lensed") {
+    if (openList === which) { openList = null; return; }
+    openList = which;
+    listLoading = true;
+    listUsers = [];
+    try {
+      const r = await api<{ users: LensUser[] }>(`/u/${handle}/${which}`);
+      if (openList === which) listUsers = r.users;
+    } finally {
+      listLoading = false;
+    }
+  }
 
   $: handle = $page.params.handle;
 
   async function load() {
     profile = null;
     err = null;
+    openList = null;
+    listUsers = [];
     try {
       profile = await api<Profile>(`/u/${handle}`);
-      if ($me) {
-        try {
-          const lenses = await api<{ lenses: { handle: string }[] }>("/me/lenses");
-          savedLens = lenses.lenses.some((l) => l.handle === handle);
-        } catch { /* ignore */ }
-      }
     } catch (e) { err = (e as Error).message; }
   }
 
@@ -53,16 +68,6 @@
         profile = { ...profile, followsThem: true };
       }
     } finally { busy = false; }
-  }
-
-  async function toggleSaveLens() {
-    if (savedLens) {
-      await api(`/lens/${handle}/save`, { method: "DELETE" });
-      savedLens = false;
-    } else {
-      await api(`/lens/${handle}/save`, { method: "POST" });
-      savedLens = true;
-    }
   }
 
   async function block() {
@@ -112,7 +117,28 @@
       {#if profile.user.bio}<p class="bio">{profile.user.bio}</p>{/if}
 
       <dl class="stats">
-        <div><dt>Curates</dt><dd>{profile.followingCount}</dd></div>
+        <div>
+          <dt>Following</dt>
+          <dd>
+            <button
+              class="stat-btn"
+              class:active={openList === "lensing"}
+              disabled={profile.lensingCount === 0}
+              on:click={() => toggleList("lensing")}
+            >{profile.lensingCount}</button>
+          </dd>
+        </div>
+        <div>
+          <dt>Followed by</dt>
+          <dd>
+            <button
+              class="stat-btn"
+              class:active={openList === "lensed"}
+              disabled={profile.lensedCount === 0}
+              on:click={() => toggleList("lensed")}
+            >{profile.lensedCount}</button>
+          </dd>
+        </div>
         {#if profile.mutuals && profile.mutuals.length}
           <div class="muts">
             <dt>Mutuals</dt>
@@ -125,14 +151,36 @@
         {/if}
       </dl>
 
+      {#if openList}
+        <div class="lens-list">
+          <p class="lens-list-label">
+            {openList === "lensing" ? `@${handle} follows` : `Followed by`}
+          </p>
+          {#if listLoading}
+            <p class="lens-list-empty">— Loading…</p>
+          {:else if listUsers.length === 0}
+            <p class="lens-list-empty">— None.</p>
+          {:else}
+            <ul class="lens-list-items">
+              {#each listUsers as u (u.id)}
+                <li>
+                  <a href="/u/{u.handle}">
+                    <Avatar url={u.avatarUrl} handle={u.handle} size={32} ring="rule" />
+                    <span class="lens-list-name">{u.displayName}</span>
+                    <span class="lens-list-handle">@{u.handle}</span>
+                  </a>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+      {/if}
+
       {#if $me && $me.handle !== handle}
         <div class="actions">
-          <Button variant="primary" on:click={toggleFollow} disabled={busy}>
+          <Button variant="primary" href="/u/{handle}/lens">↗ Lens @{handle}</Button>
+          <Button variant="ghost" on:click={toggleFollow} disabled={busy}>
             {profile.followsThem ? '✓ Following' : '+ Follow'}
-          </Button>
-          <Button variant="ghost" href="/u/{handle}/lens">↗ Lens through @{handle}</Button>
-          <Button variant="link" on:click={toggleSaveLens}>
-            {savedLens ? '★ Saved' : '☆ Save lens'}
           </Button>
         </div>
       {/if}
@@ -232,7 +280,85 @@
   .stats dd a:hover { border-bottom: 1px solid var(--vb-accent); }
   .stats dd .sep { color: var(--vb-mute-soft); font-style: normal; }
 
-  .actions { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; margin-top: var(--vb-space-3); }
+  .actions {
+    display: flex;
+    gap: 18px;
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-top: var(--vb-space-3);
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .actions::-webkit-scrollbar { display: none; }
+  .actions :global(> *) { flex-shrink: 0; }
+  @media (max-width: 480px) { .actions { gap: 10px; } }
+
+  .stat-btn {
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    color: var(--vb-ink);
+    font: inherit;
+    cursor: pointer;
+    transition: color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .stat-btn:hover:not(:disabled) { color: var(--vb-accent); }
+  .stat-btn.active { color: var(--vb-accent); }
+  .stat-btn:disabled { cursor: default; color: var(--vb-mute); }
+
+  .lens-list {
+    margin-top: var(--vb-space-3);
+    padding: var(--vb-space-3) 0;
+    border-bottom: 1px solid var(--vb-rule);
+  }
+  .lens-list-label {
+    margin: 0 0 var(--vb-space-3);
+    font-family: var(--vb-font-mono);
+    font-size: 0.66rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    color: var(--vb-mute);
+  }
+  .lens-list-empty {
+    margin: 0;
+    color: var(--vb-mute);
+    font-family: var(--vb-font-display);
+  }
+  .lens-list-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px 18px;
+  }
+  .lens-list-items a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--vb-ink);
+    padding: 4px 6px;
+    transition: background var(--vb-dur-fast) var(--vb-ease);
+  }
+  .lens-list-items a:hover { background: var(--vb-bg-elev); }
+  .lens-list-name {
+    font-family: var(--vb-font-display);
+    font-size: var(--vb-step-0);
+    color: var(--vb-ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lens-list-handle {
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wide);
+    color: var(--vb-mute);
+    margin-left: auto;
+  }
 
   .menu {
     position: absolute;

@@ -5,60 +5,33 @@
   import Feed from "$lib/Feed.svelte";
   import Avatar from "$lib/Avatar.svelte";
   import Button from "$lib/Button.svelte";
-  import Tag from "$lib/Tag.svelte";
   import Rule from "$lib/Rule.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
   import { relativeTime } from "$lib/time";
 
   interface Curator { id: string; handle: string; displayName: string; bio: string; followingCount: number; avatarUrl?: string | null }
   interface Lens { id: string; handle: string; displayName: string; avatarUrl: string | null; savedAt: number }
-  interface LogEntry { handle: string; displayName: string; avatarUrl: string | null; lastAt: number; count: number }
-  interface FollowedTag { tag: string }
 
   let curators: Curator[] = [];
   let lenses: Lens[] = [];
-  let lensLog: LogEntry[] = [];
-  let myTags: FollowedTag[] = [];
-  let topTags: { tag: string; count: number }[] = [];
-  type Tab = "curators" | "firehose" | "saved" | "log" | "tags";
+  type Tab = "curators" | "timeline" | "lenses";
   let tab: Tab = "curators";
 
   onMount(async () => {
-    const [c, t] = await Promise.all([
-      api<{ curators: Curator[] }>("/discover/curators"),
-      api<{ tags: { tag: string; count: number }[] }>("/tags"),
-    ]);
+    const c = await api<{ curators: Curator[] }>("/discover/curators");
     curators = c.curators;
-    topTags = t.tags;
     if ($me) {
       try {
-        const [l, h, mt] = await Promise.all([
-          api<{ lenses: Lens[] }>("/me/lenses"),
-          api<{ entries: LogEntry[] }>("/me/lens-log"),
-          api<{ tags: FollowedTag[] }>("/me/tags"),
-        ]);
-        lenses = l.lenses; lensLog = h.entries; myTags = mt.tags;
+        const l = await api<{ lenses: Lens[] }>("/me/lenses");
+        lenses = l.lenses;
       } catch { /* ignore */ }
     }
   });
 
-  $: followedTagSet = new Set(myTags.map((t) => t.tag));
-
-  async function followTag(tag: string) {
-    await api(`/tags/${tag}/follow`, { method: "POST" });
-    myTags = [...myTags, { tag }];
-  }
-  async function unfollowTag(tag: string) {
-    await api(`/tags/${tag}/follow`, { method: "DELETE" });
-    myTags = myTags.filter((t) => t.tag !== tag);
-  }
-
   const tabs: { id: Tab; label: string; num: string; auth?: boolean }[] = [
     { id: "curators", label: "Curators", num: "01" },
-    { id: "firehose", label: "Firehose", num: "02" },
-    { id: "tags", label: "Tags", num: "03" },
-    { id: "saved", label: "Saved lenses", num: "04", auth: true },
-    { id: "log", label: "Lens log", num: "05", auth: true },
+    { id: "timeline", label: "Timeline", num: "02" },
+    { id: "lenses",   label: "My Lenses", num: "03", auth: true },
   ];
 </script>
 
@@ -104,32 +77,18 @@
         </li>
       {/each}
     </ul>
-  {:else if tab === "firehose"}
-    <Rule label="Firehose — every public post, latest first" align="left" />
+  {:else if tab === "timeline"}
+    <Rule label="Timeline — every public post, latest first" align="left" />
     <Feed endpoint="/discover/posts" />
-  {:else if tab === "tags"}
-    <Rule label="Tags — by recent activity" align="left" />
-    <div class="taglist">
-      {#each topTags as t (t.tag)}
-        <span class="tagrow">
-          <Tag tag={t.tag} count={t.count} />
-          {#if $me}
-            <button class="follow-tag" on:click={() => followedTagSet.has(t.tag) ? unfollowTag(t.tag) : followTag(t.tag)} title={followedTagSet.has(t.tag) ? 'Following' : 'Follow tag'}>
-              {followedTagSet.has(t.tag) ? '✓' : '+'}
-            </button>
-          {/if}
-        </span>
-      {/each}
-    </div>
-  {:else if tab === "saved"}
-    <Rule label="Saved lenses" align="left" />
+  {:else if tab === "lenses"}
+    <Rule label="My Lenses" align="left" />
     {#if lenses.length}
       <ul class="people">
         {#each lenses as l (l.id)}
           <li>
             <Avatar url={l.avatarUrl} handle={l.handle} size={56} ring="rule" />
             <div class="who">
-              <a href="/u/{l.handle}" class="name-link">
+              <a href="/u/{l.handle}/lens" class="name-link">
                 <span class="name">{l.displayName}</span>
                 <span class="handle">@{l.handle}</span>
               </a>
@@ -143,29 +102,6 @@
       </ul>
     {:else}
       <p class="empty">No saved lenses yet. Visit a profile and tap <em>★ Save lens</em>.</p>
-    {/if}
-  {:else if tab === "log"}
-    <Rule label="Lens log" align="left" />
-    {#if lensLog.length}
-      <ul class="people">
-        {#each lensLog as h}
-          <li>
-            <Avatar url={h.avatarUrl} handle={h.handle} size={56} ring="rule" />
-            <div class="who">
-              <a href="/u/{h.handle}" class="name-link">
-                <span class="name">{h.displayName}</span>
-                <span class="handle">@{h.handle}</span>
-              </a>
-              <span class="stat">Lensed <b>{h.count}×</b> · last {relativeTime(h.lastAt)}</span>
-            </div>
-            <div class="cta">
-              <Button variant="ghost" size="sm" href="/u/{h.handle}/lens">↗ Lens again</Button>
-            </div>
-          </li>
-        {/each}
-      </ul>
-    {:else}
-      <p class="empty">You haven't lensed anyone yet.</p>
     {/if}
   {/if}
 </section>
@@ -188,18 +124,21 @@
 
   .tabs {
     display: flex;
+    flex-wrap: nowrap;
     gap: 0;
-    flex-wrap: wrap;
     margin: var(--vb-space-5) 0 var(--vb-space-3);
     border-top: 1px solid var(--vb-rule);
     border-bottom: 1px solid var(--vb-rule);
+    overflow: hidden;
   }
   .tabs button {
+    flex: 1 1 0;
+    min-width: 0;
     display: inline-flex;
     align-items: baseline;
+    justify-content: center;
     gap: 8px;
-    padding: 14px 20px 14px 0;
-    margin-right: 24px;
+    padding: 14px 12px;
     border: 0;
     background: none;
     color: var(--vb-mute);
@@ -210,16 +149,26 @@
     cursor: pointer;
     position: relative;
     transition: color var(--vb-dur-fast) var(--vb-ease);
+    white-space: nowrap;
   }
-  .tabs button .num { color: var(--vb-mute-soft); }
+  .tabs button .lab {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+  .tabs button .num { color: var(--vb-mute-soft); flex-shrink: 0; }
   .tabs button:hover, .tabs button.active { color: var(--vb-ink); }
   .tabs button.active::after {
     content: '';
     position: absolute;
-    left: 0; right: 24px;
+    left: 12px; right: 12px;
     bottom: -1px;
     height: 2px;
     background: var(--vb-accent);
+  }
+  @media (max-width: 480px) {
+    .tabs button { padding: 12px 8px; font-size: 0.66rem; letter-spacing: var(--vb-track-wide); }
+    .tabs button .num { display: none; }
   }
 
   .people { list-style: none; padding: 0; margin: 0; }
@@ -264,26 +213,6 @@
     color: var(--vb-mute);
   }
   .stat b { color: var(--vb-ink); font-weight: 500; }
-
-  .taglist {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px 28px;
-    padding: var(--vb-space-4) 0;
-  }
-  .tagrow { display: inline-flex; align-items: center; gap: 8px; }
-  .follow-tag {
-    width: 22px; height: 22px;
-    border: 1px solid var(--vb-rule);
-    color: var(--vb-mute);
-    font-family: var(--vb-font-mono);
-    font-size: 0.8rem;
-    line-height: 0.9;
-    cursor: pointer;
-    padding: 0;
-    transition: all var(--vb-dur-fast) var(--vb-ease);
-  }
-  .follow-tag:hover { border-color: var(--vb-accent); color: var(--vb-accent); }
 
   .empty {
     padding: var(--vb-space-5) 0;

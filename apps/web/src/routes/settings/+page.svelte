@@ -9,6 +9,10 @@
   import Rule from "$lib/Rule.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
   import { themePref, type ThemePref } from "$lib/theme";
+  import { relativeTime } from "$lib/time";
+
+  interface LogEntry { handle: string; displayName: string; avatarUrl: string | null; lastAt: number; count: number }
+  let lensLog: LogEntry[] = [];
 
   const themes: { id: ThemePref; label: string; hint: string }[] = [
     { id: 'system', label: 'System', hint: 'Match OS' },
@@ -29,6 +33,10 @@
     displayName = u.displayName;
     bio = u.bio ?? "";
     avatarUrl = u.avatarKey ? `/api/media/${u.avatarKey}` : null;
+    try {
+      const r = await api<{ entries: LogEntry[] }>("/me/lens-log");
+      lensLog = r.entries;
+    } catch { /* ignore */ }
   });
 
   async function save() {
@@ -124,6 +132,25 @@
               {/each}
             </div>
           </div>
+        </div>
+
+        <div class="lens-log-zone">
+          <Rule label="Lens log" align="left" />
+          {#if lensLog.length}
+            <ul class="ll-list">
+              {#each lensLog as h}
+                <li>
+                  <Avatar url={h.avatarUrl} handle={h.handle} size={36} ring="rule" />
+                  <a href="/u/{h.handle}" class="ll-name">{h.displayName}</a>
+                  <span class="ll-handle">@{h.handle}</span>
+                  <span class="ll-stat">{h.count}× · {relativeTime(h.lastAt)}</span>
+                  <a href="/u/{h.handle}/lens" class="ll-cta">↗ Lens again</a>
+                </li>
+              {/each}
+            </ul>
+          {:else}
+            <p class="dz-text">You haven't lensed anyone yet.</p>
+          {/if}
         </div>
 
         <div class="danger-zone">
@@ -275,6 +302,47 @@
     color: var(--vb-mute);
   }
   .seg button.active .seg-hint { color: color-mix(in oklab, var(--vb-bg) 70%, var(--vb-ink)); }
+
+  .lens-log-zone {
+    margin-top: var(--vb-space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--vb-space-3);
+  }
+  .ll-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
+  .ll-list li {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--vb-rule);
+  }
+  .ll-name { color: var(--vb-ink); text-decoration: none; font-family: var(--vb-font-display); font-size: var(--vb-step-1); }
+  .ll-name:hover { color: var(--vb-accent); }
+  .ll-handle {
+    font-family: var(--vb-font-mono); font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wide); text-transform: uppercase;
+    color: var(--vb-mute);
+  }
+  .ll-stat {
+    font-family: var(--vb-font-mono); font-size: 0.68rem;
+    letter-spacing: var(--vb-track-wide); text-transform: uppercase;
+    color: var(--vb-mute);
+  }
+  .ll-cta {
+    font-family: var(--vb-font-mono); font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wider); text-transform: uppercase;
+    color: var(--vb-mute); text-decoration: none;
+    border-bottom: 1px solid var(--vb-rule);
+    padding-bottom: 2px;
+    transition: color var(--vb-dur-fast) var(--vb-ease), border-color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .ll-cta:hover { color: var(--vb-accent); border-bottom-color: var(--vb-accent); }
+  @media (max-width: 560px) {
+    .ll-list li { grid-template-columns: auto 1fr auto; }
+    .ll-list .ll-handle { display: none; }
+  }
 
   .danger-zone {
     margin-top: var(--vb-space-5);

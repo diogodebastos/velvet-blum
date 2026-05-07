@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { eq, and, inArray } from "drizzle-orm";
+import { eq, and, inArray, desc, sql } from "drizzle-orm";
 import { createDb, users, follows, notifications } from "@vb/db";
 import { ProfileUpdate } from "@vb/schema";
 import type { AppContext } from "../env";
@@ -75,13 +75,58 @@ r.get("/u/:handle", async (c) => {
     .where(eq(follows.followerId, u.id))
     .all();
 
+  const followersCountRow = await db.select({ n: sql<number>`count(*)` })
+    .from(follows).where(eq(follows.followeeId, u.id)).get();
+
   const { email: _email, ...publicUser } = u;
   return c.json({
     user: publicUser,
     followsThem,
     following: followingRows,
     followingCount: followingRows.length,
+    lensingCount: followingRows.length,
+    lensedCount: followersCountRow?.n ?? 0,
     mutuals,
+  });
+});
+
+// Users this profile follows (lensing).
+r.get("/u/:handle/lensing", async (c) => {
+  const db = createDb(c.env.DB);
+  const u = await db.select({ id: users.id }).from(users).where(eq(users.handle, c.req.param("handle"))).get();
+  if (!u) return c.json({ error: "not found" }, 404);
+  const rows = await db.select({
+    id: users.id, handle: users.handle, displayName: users.displayName, avatarKey: users.avatarKey,
+    at: follows.createdAt,
+  })
+    .from(follows).innerJoin(users, eq(users.id, follows.followeeId))
+    .where(eq(follows.followerId, u.id))
+    .orderBy(desc(follows.createdAt)).all();
+  return c.json({
+    users: rows.map((r) => ({
+      ...r,
+      avatarUrl: r.avatarKey ? `${c.env.MEDIA_PUBLIC_BASE}/${r.avatarKey}` : null,
+    })),
+  });
+});
+
+// Users who follow this profile (lensed).
+r.get("/u/:handle/lensed", async (c) => {
+  const db = createDb(c.env.DB);
+  const u = await db.select({ id: users.id }).from(users).where(eq(users.handle, c.req.param("handle"))).get();
+  if (!u) return c.json({ error: "not found" }, 404);
+  const rows = await db.select({
+    id: users.id, handle: users.handle, displayName: users.displayName, avatarKey: users.avatarKey,
+    at: follows.createdAt,
+  })
+    .from(follows).innerJoin(users, eq(users.id, follows.followerId))
+    .where(eq(follows.followeeId, u.id))
+    .orderBy(desc(follows.createdAt)).all();
+  return c.json({
+    users: rows.map((r) => ({
+      ...r,
+      avatarUrl: r.avatarKey ? `${c.env.MEDIA_PUBLIC_BASE}/${r.avatarKey}` : null,
+    })),
   });
 });
 

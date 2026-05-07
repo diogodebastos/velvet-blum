@@ -3,8 +3,35 @@
   import Feed from "$lib/Feed.svelte";
   import Button from "$lib/Button.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
+  import { api } from "$lib/api";
+  import { me } from "$lib/session";
   $: handle = $page.params.handle;
   let copied = false;
+  let savedLens = false;
+  let saveBusy = false;
+
+  async function loadSaved() {
+    if (!$me) { savedLens = false; return; }
+    try {
+      const r = await api<{ lenses: { handle: string }[] }>("/me/lenses");
+      savedLens = r.lenses.some((l) => l.handle === handle);
+    } catch { /* ignore */ }
+  }
+  $: if (handle) loadSaved();
+
+  async function toggleSaveLens() {
+    if (saveBusy) return;
+    saveBusy = true;
+    try {
+      if (savedLens) {
+        await api(`/lens/${handle}/save`, { method: "DELETE" });
+        savedLens = false;
+      } else {
+        await api(`/lens/${handle}/save`, { method: "POST" });
+        savedLens = true;
+      }
+    } finally { saveBusy = false; }
+  }
 
   async function share() {
     const url = `${location.origin}/u/${handle}/lens`;
@@ -19,7 +46,7 @@
 </script>
 
 <svelte:head>
-  <title>@{handle}'s lens — Velvet Blum</title>
+  <title>Lens of @{handle} — Velvet Blum</title>
   <meta property="og:title" content={`@${handle}'s lens on Velvet Blum`} />
   <meta property="og:description" content={`See the world through @${handle}'s curated network. No algorithm, no ads.`} />
   <meta property="og:type" content="profile" />
@@ -35,13 +62,14 @@
       </span>
     </div>
 
-    <h1 class="vb-display caps">Through<br />@{handle}'s eyes.</h1>
-
-    <p class="dek">
-      You're viewing this network through someone else's curated lens. Posts can't be reacted to here — tap <em>+ follow</em> on any author to copy that account into your own network.
-    </p>
+    <h1 class="vb-display caps">Through the<br />eyes of @{handle}.</h1>
 
     <div class="actions">
+      {#if $me && $me.handle !== handle}
+        <Button variant="primary" on:click={toggleSaveLens} disabled={saveBusy}>
+          {savedLens ? '★ Saved' : '☆ Save lens'}
+        </Button>
+      {/if}
       <Button variant="ghost" on:click={share}>{copied ? '✓ Copied' : '↗ Share'}</Button>
       <Button variant="link" href="/u/{handle}">← Exit lens</Button>
     </div>
@@ -81,21 +109,6 @@
     font-size: clamp(2.4rem, 8vw, var(--vb-step-5));
     line-height: 0.9;
     color: var(--vb-ink);
-  }
-
-  .dek {
-    margin: 0;
-    max-width: 60ch;
-    color: var(--vb-ink-soft);
-    line-height: 1.55;
-  }
-  .dek em {
-    color: var(--vb-accent);
-    font-family: var(--vb-font-mono);
-    font-size: 0.85em;
-    font-style: normal;
-    letter-spacing: var(--vb-track-snug);
-    text-transform: uppercase;
   }
 
   .actions { display: flex; gap: 18px; align-items: center; margin-top: var(--vb-space-2); }
