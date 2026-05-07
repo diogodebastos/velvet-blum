@@ -116,6 +116,16 @@ export async function sealForRecipient(plaintext: string, recipientPubKeyB64: st
   return b64encode(ct);
 }
 
+export async function sealForGroup(
+  plaintext: string,
+  recipients: { userId: string; publicKey: string }[],
+): Promise<Record<string, string>> {
+  await ensureReady();
+  const out: Record<string, string> = {};
+  for (const r of recipients) out[r.userId] = await sealForRecipient(plaintext, r.publicKey);
+  return out;
+}
+
 export async function openSealed(
   ciphertextB64: string,
   ownPubKeyB64: string,

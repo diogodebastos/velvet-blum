@@ -8,14 +8,24 @@
   import { dmKeys, hydrateFromCache, fetchOwnBundle, unlock } from "$lib/dmSession";
   import { events } from "$lib/events";
   import { openSealed } from "$lib/crypto";
+  import { me } from "$lib/session";
 
+  interface Member {
+    id: string; handle: string; displayName: string;
+    avatarUrl: string | null; publicKey: string | null;
+    left: boolean; joinedAt: number;
+  }
+  interface LastMsg {
+    id: string; senderId: string; createdAt: number; ciphertext: string | null;
+  }
   interface Conv {
     id: string;
-    peer: { id: string; handle: string; displayName: string; avatarUrl: string | null; publicKey: string | null } | null;
-    lastMessage: {
-      id: string; senderId: string; ciphertext: string; ciphertextSelf: string | null; createdAt: number;
-    } | null;
+    kind: "direct" | "group";
+    title: string | null;
+    members: Member[];
+    lastMessage: LastMsg | null;
     unreadCount: number;
+    lastMessageAt: number | null;
   }
 
   let items: Conv[] = [];
@@ -28,17 +38,25 @@
   let previews: Record<string, string> = {};
   let pollId: ReturnType<typeof setInterval> | null = null;
 
+  function peerOf(c: Conv): Member | null {
+    if (c.kind !== "direct") return null;
+    return c.members.find((m) => m.id !== $me?.id) ?? null;
+  }
+  function groupLabel(c: Conv): string {
+    if (c.title) return c.title;
+    const others = c.members.filter((m) => m.id !== $me?.id && !m.left);
+    return others.map((m) => m.displayName).join(", ") || "Group";
+  }
+
   async function decryptPreviews() {
     const k = $dmKeys;
     if (!k) return;
     const next: Record<string, string> = {};
     for (const c of items) {
       const m = c.lastMessage;
-      if (!m) continue;
-      const ct = m.senderId === c.peer?.id ? m.ciphertext : m.ciphertextSelf;
-      if (!ct) continue;
+      if (!m || !m.ciphertext) continue;
       try {
-        next[c.id] = await openSealed(ct, k.publicKey, k.privateKey);
+        next[c.id] = await openSealed(m.ciphertext, k.publicKey, k.privateKey);
       } catch {
         next[c.id] = "[locked]";
       }
@@ -48,16 +66,12 @@
 
   async function load() {
     loading = true;
-    try {
-      await refresh();
-    } finally {
-      loading = false;
-    }
+    try { await refresh(); } finally { loading = false; }
   }
 
   async function refresh() {
     try {
-      const r = await api<{ items: Conv[] }>("/dm");
+      const r = await api<{ items: Conv[] }>("/dm/conversations");
       items = r.items;
       if ($dmKeys) await decryptPreviews();
     } catch {}
@@ -94,7 +108,7 @@
       pass = "";
       needsPassphrase = false;
       await load();
-    } catch (e) {
+    } catch {
       unlockErr = "Wrong passphrase or corrupted key.";
     } finally {
       unlocking = false;
@@ -149,25 +163,34 @@
     </div>
   {:else}
     <ul class="list">
-      {#each items as c}
-        {#if c.peer}
-          <li>
-            <a class="row" href="/dm/{c.peer.handle}">
-              <Avatar url={c.peer.avatarUrl} handle={c.peer.handle} size={40} ring="rule" />
+      {#each items as c (c.id)}
+        {@const peer = peerOf(c)}
+        <li>
+          <a class="row" href={`/dm/c/${c.id}`}>
+            {#if c.kind === "direct" && peer}
+              <Avatar url={peer.avatarUrl} handle={peer.handle} size={40} ring="rule" />
               <div class="meta">
                 <div class="top">
-                  <span class="name">{c.peer.displayName}</span>
-                  <span class="handle">@{c.peer.handle}</span>
+                  <span class="name">{peer.displayName}</span>
+                  <span class="handle">@{peer.handle}</span>
                   {#if c.lastMessage}<span class="time">{relativeTime(c.lastMessage.createdAt)}</span>{/if}
                 </div>
-                <div class="prev">
-                  {previews[c.id] ?? (c.lastMessage ? "[locked]" : "—")}
-                </div>
+                <div class="prev">{previews[c.id] ?? (c.lastMessage ? "[locked]" : "—")}</div>
               </div>
-              {#if c.unreadCount > 0}<span class="unread">{c.unreadCount}</span>{/if}
-            </a>
-          </li>
-        {/if}
+            {:else}
+              <div class="group-icon" aria-hidden="true">◇</div>
+              <div class="meta">
+                <div class="top">
+                  <span class="name">{groupLabel(c)}</span>
+                  <span class="handle group-tag">group · {c.members.filter((m) => !m.left).length}</span>
+                  {#if c.lastMessage}<span class="time">{relativeTime(c.lastMessage.createdAt)}</span>{/if}
+                </div>
+                <div class="prev">{previews[c.id] ?? (c.lastMessage ? "[locked]" : "—")}</div>
+              </div>
+            {/if}
+            {#if c.unreadCount > 0}<span class="unread">{c.unreadCount}</span>{/if}
+          </a>
+        </li>
       {/each}
     </ul>
   {/if}
@@ -202,6 +225,12 @@
   .top { display: flex; gap: 8px; align-items: baseline; }
   .name { font-weight: 600; }
   .handle { color: var(--vb-mute); font-family: var(--vb-font-mono); font-size: 0.78rem; }
+  .group-tag { text-transform: uppercase; letter-spacing: var(--vb-track-wider); }
+  .group-icon {
+    width: 40px; height: 40px; display: grid; place-items: center;
+    border: 1px solid var(--vb-rule); color: var(--vb-accent);
+    font-size: 1.2rem;
+  }
   .time { margin-left: auto; color: var(--vb-mute); font-family: var(--vb-font-mono); font-size: 0.7rem; }
   .prev { color: var(--vb-mute); font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .unread { background: var(--vb-signal); color: var(--vb-bg); padding: 2px 8px; font-family: var(--vb-font-mono); font-size: 0.72rem; font-weight: 700; }

@@ -58,7 +58,7 @@ app.onError((err, c) => {
 
 export default {
   fetch: app.fetch,
-  async scheduled(_event: ScheduledEvent, env: Env, _ctx: ExecutionContext): Promise<void> {
+  async scheduled(_event: ScheduledController, env: Env, _ctx: ExecutionContext): Promise<void> {
     const db = createDb(env.DB);
     const cutoff = now() - 60 * 60 * 24 * 30;
     await db.delete(magicLinks).where(lt(magicLinks.expiresAt, cutoff));

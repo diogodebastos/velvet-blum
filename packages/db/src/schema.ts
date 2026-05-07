@@ -143,6 +143,9 @@ export const userKeys = sqliteTable("user_keys", {
 
 export const conversations = sqliteTable("conversations", {
   id: text("id").primaryKey(),
+  kind: text("kind", { enum: ["direct", "group"] }).notNull().default("direct"),
+  title: text("title"),
+  creatorId: text("creator_id").references(() => users.id),
   userAId: text("user_a_id").notNull().references(() => users.id),
   userBId: text("user_b_id").notNull().references(() => users.id),
   lastMessageAt: integer("last_message_at"),
@@ -150,6 +153,18 @@ export const conversations = sqliteTable("conversations", {
 }, (t) => ({
   userAIdx: index("conversations_user_a_idx").on(t.userAId, t.lastMessageAt),
   userBIdx: index("conversations_user_b_idx").on(t.userBId, t.lastMessageAt),
+}));
+
+export const conversationMembers = sqliteTable("conversation_members", {
+  conversationId: text("conversation_id").notNull().references(() => conversations.id),
+  userId: text("user_id").notNull().references(() => users.id),
+  joinedAt: integer("joined_at").notNull(),
+  leftAt: integer("left_at"),
+  lastReadAt: integer("last_read_at").notNull().default(0),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.conversationId, t.userId] }),
+  userIdx: index("conv_members_user_idx").on(t.userId, t.leftAt),
+  convIdx: index("conv_members_conv_idx").on(t.conversationId, t.leftAt),
 }));
 
 export const dmMessages = sqliteTable("dm_messages", {
@@ -162,6 +177,15 @@ export const dmMessages = sqliteTable("dm_messages", {
   readAt: integer("read_at"),
 }, (t) => ({
   convTimeIdx: index("dm_messages_conv_time_idx").on(t.conversationId, t.createdAt),
+}));
+
+export const dmEnvelopes = sqliteTable("dm_envelopes", {
+  messageId: text("message_id").notNull().references(() => dmMessages.id),
+  recipientId: text("recipient_id").notNull().references(() => users.id),
+  ciphertext: text("ciphertext").notNull(),
+}, (t) => ({
+  pk: primaryKey({ columns: [t.messageId, t.recipientId] }),
+  recipientIdx: index("dm_envelopes_recipient_idx").on(t.recipientId),
 }));
 
 export const magicLinks = sqliteTable("magic_links", {

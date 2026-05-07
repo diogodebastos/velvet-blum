@@ -76,6 +76,24 @@ export const MessagesRead = z.object({
   upTo: z.number().int().nonnegative(),
 });
 
+export const GroupCreate = z.object({
+  memberHandles: z.array(z.string().regex(handleRe)).min(1).max(49),
+  title: z.string().min(1).max(80).optional(),
+});
+
+export const MemberAdd = z.object({
+  handle: z.string().regex(handleRe),
+});
+
+export const GroupRename = z.object({
+  title: z.string().min(1).max(80),
+});
+
+// Per-recipient envelopes keyed by recipient userId.
+export const MessageSendV2 = z.object({
+  envelopes: z.record(z.string().min(1), b64),
+});
+
 export interface PublicKey {
   userId: string;
   handle: string;
@@ -103,4 +121,34 @@ export interface DMConversation {
   };
   lastMessage: DMMessage | null;
   unreadCount: number;
+}
+
+export interface ConversationMember {
+  id: string;
+  handle: string;
+  displayName: string;
+  avatarUrl: string | null;
+  publicKey: string | null;
+  left: boolean;
+  joinedAt: number;
+}
+
+export interface ConvMessage {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  createdAt: number;
+  // The single envelope addressed to the requesting user, or null if none exists
+  // (e.g., user joined after the message was sent).
+  ciphertext: string | null;
+}
+
+export interface Conversation {
+  id: string;
+  kind: "direct" | "group";
+  title: string | null;
+  members: ConversationMember[];
+  lastMessage: ConvMessage | null;
+  unreadCount: number;
+  lastMessageAt: number | null;
 }
