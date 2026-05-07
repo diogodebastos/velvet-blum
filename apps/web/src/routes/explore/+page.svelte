@@ -41,7 +41,7 @@
       Explore<br />by trust.
     </h1>
     <p class="dek">
-      No algorithm sorts this page. Browse curators below, lens through their network, or wander the firehose. The right account finds you when you visit the right person.
+      No algorithm sorts this page. Browse curators below, lens through their network, or wander the timeline. The right account finds you when you visit the right person.
     </p>
   </header>
 
