@@ -18,7 +18,7 @@
 
   async function setup() {
     err = "";
-    if (pass.length < 10) { err = "Passphrase must be at least 10 characters."; return; }
+    if (pass.length < 4) { err = "Passphrase must be at least 4 characters."; return; }
     if (pass !== pass2) { err = "Passphrases don't match."; return; }
     busy = true;
     try {
@@ -54,7 +54,7 @@
   <form on:submit|preventDefault={setup}>
     <label>
       <span>Passphrase</span>
-      <input type="password" bind:value={pass} autocomplete="new-password" minlength="10" required />
+      <input type="password" bind:value={pass} autocomplete="new-password" minlength="4" required />
     </label>
     <label>
       <span>Confirm</span>
