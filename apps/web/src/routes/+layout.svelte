@@ -344,7 +344,7 @@
   .fab { display: none; }
 
   @media (max-width: 820px) {
-    main { padding-bottom: 64px; }
+    .foot { padding-bottom: calc(var(--vb-space-5) + 72px + env(safe-area-inset-bottom, 0)); }
 
     .tabbar {
       position: fixed;
