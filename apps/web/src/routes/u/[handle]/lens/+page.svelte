@@ -94,7 +94,10 @@
     background: var(--vb-accent);
     transform-origin: left;
     animation: vb-rule-grow 0.5s var(--vb-ease-out) both;
+    transition: background var(--vb-dur-fast) var(--vb-ease);
   }
+  .meta-row:hover .bars i { background: var(--vb-ink); }
+  .meta-row:hover .bars i:nth-child(6) { background: var(--vb-accent); }
   .bars i:nth-child(1) { animation-delay: 0ms; }
   .bars i:nth-child(2) { animation-delay: 50ms; }
   .bars i:nth-child(3) { animation-delay: 100ms; }

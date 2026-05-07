@@ -63,7 +63,7 @@
         <a href="/compose" class="compose" title="Compose">
           <span class="plus">＋</span><span class="lab">Compose</span>
         </a>
-        <a href="/settings" class="me" title={$me.handle}>
+        <a href="/u/{$me.handle}" class="me" title={$me.handle}>
           <Avatar url={$me.avatarKey ? `/api/media/${$me.avatarKey}` : null} handle={$me.handle} size={30} ring="rule" />
         </a>
       {:else}

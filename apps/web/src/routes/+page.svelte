@@ -4,6 +4,7 @@
   import Button from "$lib/Button.svelte";
   import Rule from "$lib/Rule.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
+  import Loader from "$lib/Loader.svelte";
 </script>
 
 {#if $me}
@@ -29,12 +30,7 @@
 
       <h1 class="title">
         <span class="line one">Velvet</span>
-        <span class="line two">
-          <span class="ampersand">&amp;</span>Blum.
-        </span>
-        <span class="bars" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-        </span>
+        <span class="line two">Blum<span class="stop">.</span></span>
       </h1>
 
       <div class="lede">
@@ -83,6 +79,10 @@
         <p>No venture incentives, no dark patterns. A small piece of software that minds its manners and stays out of your way.</p>
       </article>
     </div>
+
+    <div class="sigil" aria-hidden="true">
+      <Loader size={2} label="" />
+    </div>
   </section>
 {/if}
 
@@ -126,10 +126,9 @@
   .title {
     grid-column: 1;
     margin: var(--vb-space-5) 0 0;
-    position: relative;
     font-family: var(--vb-font-display);
     font-weight: 900;
-    font-size: clamp(3.2rem, 14vw, var(--vb-step-7));
+    font-size: clamp(3.6rem, 16vw, var(--vb-step-7));
     line-height: 0.86;
     letter-spacing: -0.045em;
     color: var(--vb-ink);
@@ -138,35 +137,7 @@
   .title .line { display: block; }
   .title .one { animation: vb-fade-up 0.8s var(--vb-ease-out) both; }
   .title .two { animation: vb-fade-up 0.8s 0.12s var(--vb-ease-out) both; padding-left: 0.6em; }
-  .title .ampersand {
-
-    color: var(--vb-accent);
-    margin-right: 0.18em;
-  }
-  .title .bars {
-    position: absolute;
-    right: 0;
-    top: 0;
-    display: inline-flex;
-    flex-direction: column;
-    gap: 4px;
-    width: 100px;
-  }
-  .title .bars i {
-    height: 2px;
-    background: var(--vb-ink);
-    transform-origin: right;
-    animation: vb-rule-grow 0.6s var(--vb-ease-out) both;
-    transform-origin: right;
-  }
-  .title .bars i:nth-child(1) { animation-delay: 200ms; }
-  .title .bars i:nth-child(2) { animation-delay: 260ms; }
-  .title .bars i:nth-child(3) { animation-delay: 320ms; }
-  .title .bars i:nth-child(4) { animation-delay: 380ms; width: 70%; align-self: flex-end; }
-  .title .bars i:nth-child(5) { animation-delay: 440ms; }
-  .title .bars i:nth-child(6) { animation-delay: 500ms; background: var(--vb-accent); }
-  .title .bars i:nth-child(7) { animation-delay: 560ms; }
-  .title .bars i:nth-child(8) { animation-delay: 620ms; width: 40%; align-self: flex-end; background: var(--vb-signal); }
+  .title .stop { color: var(--vb-signal); }
 
   .lede {
     grid-column: 1;
@@ -202,24 +173,68 @@
 
   .margin {
     grid-column: 2;
+    grid-row: 2 / span 3;
+    align-self: stretch;
     margin-top: var(--vb-space-5);
     display: flex;
     flex-direction: column;
-    gap: 12px;
-    padding-left: 22px;
-    border-left: 1px solid var(--vb-rule);
-    animation: vb-fade-up 0.8s 0.6s var(--vb-ease-out) both;
+    justify-content: center;
+    gap: var(--vb-space-3);
+    padding-left: 28px;
   }
   .m-row {
+    position: relative;
     display: flex;
-    gap: 14px;
-    font-family: var(--vb-font-mono);
-    font-size: 0.74rem;
-    letter-spacing: var(--vb-track-wide);
-    text-transform: uppercase;
-    color: var(--vb-ink-soft);
+    flex-direction: column;
+    gap: 4px;
+    font-family: var(--vb-font-display);
+    font-weight: 700;
+    font-size: clamp(1.1rem, 1.6vw, var(--vb-step-2));
+    line-height: 1.1;
+    letter-spacing: var(--vb-track-snug);
+    text-transform: none;
+    color: var(--vb-ink);
+    opacity: 0;
+    animation: vb-fade-up 0.7s var(--vb-ease-out) forwards;
   }
-  .m-row .k { color: var(--vb-mute); }
+  .m-row::before {
+    content: "";
+    position: absolute;
+    left: -28px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--vb-accent);
+    transform: scaleY(0);
+    transform-origin: top;
+    animation: vb-mark-grow 0.55s var(--vb-ease-out) forwards;
+  }
+  .m-row:nth-child(1) { animation-delay: 0.7s; }
+  .m-row:nth-child(2) { animation-delay: 0.85s; }
+  .m-row:nth-child(3) { animation-delay: 1.0s; }
+  .m-row:nth-child(4) { animation-delay: 1.15s; }
+  .m-row:nth-child(1)::before { animation-delay: 0.75s; }
+  .m-row:nth-child(2)::before { animation-delay: 0.9s; background: var(--vb-accent); }
+  .m-row:nth-child(3)::before { animation-delay: 1.05s; }
+  .m-row:nth-child(4)::before { animation-delay: 1.2s; background: var(--vb-signal); }
+  .m-row .k {
+    font-family: var(--vb-font-mono);
+    font-weight: 500;
+    font-size: 0.66rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    color: var(--vb-mute);
+  }
+  .m-row:nth-child(2) .k { color: var(--vb-accent); }
+  .m-row:nth-child(4) .k { color: var(--vb-signal); }
+
+  @keyframes vb-mark-grow {
+    from { transform: scaleY(0); }
+    to   { transform: scaleY(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .m-row, .m-row::before { animation: none; opacity: 1; transform: none; }
+  }
 
   .thesis {
     margin-top: var(--vb-space-5);
@@ -257,10 +272,25 @@
     color: var(--vb-accent);
   }
 
+  .sigil {
+    display: flex;
+    justify-content: center;
+    padding: var(--vb-space-6) 0 var(--vb-space-4);
+    opacity: 0.85;
+  }
+
   @media (max-width: 880px) {
     .grid { grid-template-columns: 1fr; }
-    .margin { grid-column: 1; padding-left: 0; border-left: 0; border-top: 1px solid var(--vb-rule); padding-top: 18px; }
-    .title .bars { display: none; }
+    .margin {
+      grid-column: 1;
+      grid-row: auto;
+      padding-left: 0;
+      border-left: 0;
+      border-top: 1px solid var(--vb-rule);
+      padding-top: 18px;
+    }
+    .m-row { padding-left: 18px; }
+    .m-row::before { left: 0; }
     .thesis { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 540px) {

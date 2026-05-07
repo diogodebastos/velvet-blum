@@ -2,6 +2,7 @@
   import Rule from "$lib/Rule.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
   import Button from "$lib/Button.svelte";
+  import Loader from "$lib/Loader.svelte";
   import { me } from "$lib/session";
 </script>
 
@@ -65,6 +66,10 @@
       <Button variant="link" href="/explore">Explore curators</Button>
     </div>
   {/if}
+
+  <div class="sigil" aria-hidden="true">
+    <Loader size={2} label="" />
+  </div>
 </section>
 
 <style>
@@ -144,6 +149,13 @@
   .colophon dd a:hover { border-bottom-color: var(--vb-accent); }
 
   .cta { display: flex; gap: 22px; align-items: center; margin-top: var(--vb-space-4); }
+
+  .sigil {
+    display: flex;
+    justify-content: center;
+    padding: var(--vb-space-7) 0 var(--vb-space-4);
+    opacity: 0.85;
+  }
 
   @media (max-width: 720px) {
     .thesis { grid-template-columns: 1fr; }

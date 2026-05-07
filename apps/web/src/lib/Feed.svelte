@@ -4,6 +4,7 @@
   import { api } from "./api";
   import PostCard from "./PostCard.svelte";
   import Button from "./Button.svelte";
+  import Loader from "./Loader.svelte";
 
   export let endpoint: string;
   export let readOnly = false;
@@ -39,10 +40,7 @@
   {/each}
 
   {#if loading}
-    <div class="status">
-      <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
-      <span class="lab">Loading…</span>
-    </div>
+    <Loader block />
   {/if}
 
   {#if !loading && !done && items.length > 0}
@@ -73,39 +71,6 @@
 <style>
   .feed {
     width: 100%;
-  }
-
-  .status {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 24px 0;
-  }
-  .bars {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 2px;
-    width: 30px;
-  }
-  .bars i {
-    height: 2px;
-    background: var(--vb-mute);
-    animation: vb-shimmer 1.4s var(--vb-ease) infinite;
-  }
-  .bars i:nth-child(1) { animation-delay: 0ms; }
-  .bars i:nth-child(2) { animation-delay: 80ms; }
-  .bars i:nth-child(3) { animation-delay: 160ms; }
-  .bars i:nth-child(4) { animation-delay: 240ms; }
-  .bars i:nth-child(5) { animation-delay: 320ms; }
-  .bars i:nth-child(6) { animation-delay: 400ms; }
-  .bars i:nth-child(7) { animation-delay: 480ms; background: var(--vb-accent); }
-  .bars i:nth-child(8) { animation-delay: 560ms; }
-  .lab {
-    font-family: var(--vb-font-mono);
-    font-size: 0.7rem;
-    letter-spacing: var(--vb-track-wider);
-    text-transform: uppercase;
-    color: var(--vb-mute);
   }
 
   .more {

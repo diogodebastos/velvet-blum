@@ -4,7 +4,6 @@
   import { me } from "$lib/session";
   import Feed from "$lib/Feed.svelte";
   import Avatar from "$lib/Avatar.svelte";
-  import Button from "$lib/Button.svelte";
   import Rule from "$lib/Rule.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
   import { relativeTime } from "$lib/time";
@@ -69,10 +68,7 @@
               <span class="handle">@{c.handle}</span>
             </a>
             <p class="bio">{c.bio || '— No bio.'}</p>
-            <span class="stat">Curates <b>{c.followingCount}</b> accounts</span>
-          </div>
-          <div class="cta">
-            <Button variant="ghost" size="sm" href="/u/{c.handle}/lens">↗ Lens</Button>
+            <a class="lens-link" href="/u/{c.handle}/lens">↗ Lens</a>
           </div>
         </li>
       {/each}
@@ -93,9 +89,6 @@
                 <span class="handle">@{l.handle}</span>
               </a>
               <span class="stat">Saved {relativeTime(l.savedAt)}</span>
-            </div>
-            <div class="cta">
-              <Button variant="ghost" size="sm" href="/u/{l.handle}/lens">↗ Lens</Button>
             </div>
           </li>
         {/each}
@@ -174,12 +167,27 @@
   .people { list-style: none; padding: 0; margin: 0; }
   .people li {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr;
     gap: 22px;
     align-items: center;
     padding: 22px 0;
     border-bottom: 1px solid var(--vb-rule);
   }
+  .lens-link {
+    align-self: flex-start;
+    margin-top: 4px;
+    color: var(--vb-accent);
+    text-decoration: none;
+    font-family: var(--vb-font-mono);
+    font-size: 0.74rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--vb-rule);
+    padding-bottom: 2px;
+    width: fit-content;
+    transition: border-color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .lens-link:hover { border-bottom-color: var(--vb-accent); }
   .who { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
   .name-link { display: flex; align-items: baseline; gap: 12px; color: inherit; text-decoration: none; }
   .name {
@@ -212,7 +220,6 @@
     text-transform: uppercase;
     color: var(--vb-mute);
   }
-  .stat b { color: var(--vb-ink); font-weight: 500; }
 
   .empty {
     padding: var(--vb-space-5) 0;
@@ -224,8 +231,4 @@
   }
   .empty em { color: var(--vb-accent); font-style: normal; font-weight: 600; }
 
-  @media (max-width: 720px) {
-    .people li { grid-template-columns: auto 1fr; }
-    .people .cta { grid-column: 1 / -1; justify-self: start; }
-  }
 </style>

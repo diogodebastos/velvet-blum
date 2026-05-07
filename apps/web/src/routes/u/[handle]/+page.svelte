@@ -7,6 +7,7 @@
   import Button from "$lib/Button.svelte";
   import Rule from "$lib/Rule.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
+  import Loader from "$lib/Loader.svelte";
 
   interface Profile {
     user: { id: string; handle: string; displayName: string; bio: string; avatarKey: string | null };
@@ -157,7 +158,7 @@
             {openList === "lensing" ? `@${handle} follows` : `Followed by`}
           </p>
           {#if listLoading}
-            <p class="lens-list-empty">— Loading…</p>
+            <Loader block />
           {:else if listUsers.length === 0}
             <p class="lens-list-empty">— None.</p>
           {:else}
@@ -197,7 +198,7 @@
     {/if}
   </section>
 {:else}
-  <p class="loading">— Loading…</p>
+  <div class="loading"><Loader block /></div>
 {/if}
 
 <style>
