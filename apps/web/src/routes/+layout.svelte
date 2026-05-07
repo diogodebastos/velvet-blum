@@ -92,7 +92,7 @@
       <Brand href="/" variant="lockup" />
     </div>
 
-    <nav class="links" aria-label="primary">
+    <nav class="links" class:auth={!!$me} aria-label="primary">
       <a href="/explore" class:active={pathname.startsWith('/explore')}>
         <span class="num">01</span><span class="name">Explore</span>
       </a>
@@ -417,20 +417,23 @@
     /* hide top compose + avatar dropdown on mobile (use FAB + tabbar) */
     .compose { display: none; }
 
+    /* signed-in: bottom tabbar replaces top nav links */
+    .links.auth { display: none; }
+
     .bar {
       grid-template-columns: 1fr auto;
       grid-template-areas:
         "brand right"
         "links links";
       gap: 10px 16px;
-      padding: 12px var(--vb-gutter) 0;
+      padding: 12px var(--vb-gutter);
     }
     .left  { grid-area: brand; }
     .right { grid-area: right; gap: 12px; }
     .links {
       grid-area: links;
       gap: 18px;
-      padding: 8px 0 8px;
+      padding: 8px 0 0;
       border-top: 1px solid var(--vb-rule-soft);
       justify-content: flex-start;
     }
