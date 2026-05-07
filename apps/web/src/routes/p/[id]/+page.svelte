@@ -8,6 +8,7 @@
   import Rule from "$lib/Rule.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
   import { relativeTime } from "$lib/time";
+  import { renderBody } from "$lib/format";
 
   interface Detail {
     post: { id: string; authorId: string; body: string; kind: string; mediaUrl: string | null; streamUid: string | null; handle: string; displayName: string; avatarKey: string | null; createdAt: number; editedAt: number | null };
@@ -87,7 +88,7 @@
       </figure>
     {/if}
 
-    {#if data.post.body}<p class="body">{data.post.body}</p>{/if}
+    {#if data.post.body}<p class="body">{@html renderBody(data.post.body)}</p>{/if}
 
     <Rule label="Comments — {data.comments.length}" align="left" />
 
@@ -114,7 +115,7 @@
                 </div>
               </div>
             {:else}
-              <p>{c.body}</p>
+              <p>{@html renderBody(c.body)}</p>
               <div class="cact">
                 {#if $me?.id === c.authorId}
                   <button on:click={() => { editingId = c.id; editBody = c.body; }}>Edit</button>
@@ -182,6 +183,28 @@
     max-width: 60ch;
     white-space: pre-wrap;
   }
+  .body :global(.mention),
+  .body :global(.tag) {
+    color: var(--vb-accent);
+    font-family: var(--vb-font-mono);
+    font-size: 0.82em;
+    letter-spacing: var(--vb-track-snug);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .body :global(.mention:hover),
+  .body :global(.tag:hover) { border-bottom-color: var(--vb-accent); }
+  .content :global(.mention),
+  .content :global(.tag) {
+    color: var(--vb-accent);
+    font-family: var(--vb-font-mono);
+    font-size: 0.92em;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+  }
+  .content :global(.mention:hover),
+  .content :global(.tag:hover) { border-bottom-color: var(--vb-accent); }
 
   .comments { list-style: none; padding: 0; margin: var(--vb-space-3) 0 var(--vb-space-5); }
   .comments li {

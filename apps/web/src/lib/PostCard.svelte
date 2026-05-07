@@ -5,6 +5,7 @@
   import Avatar from "./Avatar.svelte";
   import Button from "./Button.svelte";
   import { relativeTime } from "./time";
+  import { renderBody } from "./format";
 
   export let item: FeedItem;
   export let readOnly = false;
@@ -64,11 +65,6 @@
     });
     alert("reported. thanks.");
     menuOpen = false;
-  }
-
-  function renderBody(text: string): string {
-    const escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    return escaped.replace(/#([a-z0-9_]{2,32})/gi, (_, t) => `<a href="/t/${t.toLowerCase()}" class="tag">#${t}</a>`);
   }
 
   const reactionGlyph: Record<string, string> = { like: '♡', fire: '△', eyes: '◎' };
@@ -279,6 +275,16 @@
     transition: border-color var(--vb-dur-fast) var(--vb-ease);
   }
   .body :global(.tag:hover) { border-bottom-color: var(--vb-accent); }
+  .body :global(.mention) {
+    color: var(--vb-accent);
+    font-family: var(--vb-font-mono);
+    font-size: 0.92em;
+    letter-spacing: var(--vb-track-snug);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .body :global(.mention:hover) { border-bottom-color: var(--vb-accent); }
 
   footer {
     display: flex;

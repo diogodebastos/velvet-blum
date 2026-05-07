@@ -4,15 +4,86 @@
   import Button from "$lib/Button.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
 
+  type UserHit = { id: string; handle: string; displayName: string; bio?: string };
+
   let kind: "text" | "photo" | "video" = "text";
   let body = "";
   let file: File | null = null;
   let busy = false;
   let err: string | null = null;
 
+  let textarea: HTMLTextAreaElement | null = null;
+  let mentionOpen = false;
+  let mentionQuery = "";
+  let mentionStart = -1;
+  let mentionHits: UserHit[] = [];
+  let mentionIdx = 0;
+  let searchSeq = 0;
+
   function pickFile(e: Event) {
     const t = e.target as HTMLInputElement;
     file = t.files?.[0] ?? null;
+  }
+
+  function detectMention() {
+    if (!textarea) return;
+    const pos = textarea.selectionStart ?? body.length;
+    const upto = body.slice(0, pos);
+    const m = upto.match(/(?:^|\s)@([A-Za-z0-9_]{0,32})$/);
+    if (!m) {
+      mentionOpen = false;
+      mentionStart = -1;
+      return;
+    }
+    mentionQuery = m[1];
+    mentionStart = pos - mentionQuery.length - 1;
+    mentionOpen = true;
+    mentionIdx = 0;
+    runSearch(mentionQuery);
+  }
+
+  async function runSearch(q: string) {
+    const seq = ++searchSeq;
+    if (!q) { mentionHits = []; return; }
+    try {
+      const r = await api<{ users: UserHit[] }>(`/search?q=${encodeURIComponent(q)}`);
+      if (seq !== searchSeq) return;
+      mentionHits = r.users.slice(0, 6);
+    } catch {
+      if (seq === searchSeq) mentionHits = [];
+    }
+  }
+
+  function applyMention(u: UserHit) {
+    if (mentionStart < 0 || !textarea) return;
+    const before = body.slice(0, mentionStart);
+    const after = body.slice(textarea.selectionStart ?? body.length);
+    const insert = `@${u.handle} `;
+    body = `${before}${insert}${after}`;
+    mentionOpen = false;
+    mentionStart = -1;
+    requestAnimationFrame(() => {
+      if (!textarea) return;
+      const cursor = before.length + insert.length;
+      textarea.focus();
+      textarea.setSelectionRange(cursor, cursor);
+    });
+  }
+
+  function onKey(e: KeyboardEvent) {
+    if (!mentionOpen || mentionHits.length === 0) return;
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      mentionIdx = (mentionIdx + 1) % mentionHits.length;
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      mentionIdx = (mentionIdx - 1 + mentionHits.length) % mentionHits.length;
+    } else if (e.key === "Enter" || e.key === "Tab") {
+      e.preventDefault();
+      applyMention(mentionHits[mentionIdx]);
+    } else if (e.key === "Escape") {
+      mentionOpen = false;
+    }
   }
 
   async function submit(e: Event) {
@@ -39,7 +110,7 @@
   ];
 
   $: placeholder = kind === 'text'
-    ? 'Write something worth keeping.'
+    ? 'Write something worth keeping. Use @handle to mention. #tag to tag.'
     : kind === 'photo'
       ? 'A line about the picture (optional).'
       : 'A line about the video (optional).';
@@ -84,7 +155,35 @@
 
     <label class="bodyfield">
       <span class="lab">{kind === 'text' ? 'Body' : 'Caption'}</span>
-      <textarea bind:value={body} {placeholder} rows="6"></textarea>
+      <div class="ta-wrap">
+        <textarea
+          bind:this={textarea}
+          bind:value={body}
+          on:input={detectMention}
+          on:keyup={detectMention}
+          on:click={detectMention}
+          on:keydown={onKey}
+          on:blur={() => setTimeout(() => mentionOpen = false, 120)}
+          {placeholder}
+          rows="6"
+        ></textarea>
+        {#if mentionOpen && mentionHits.length > 0}
+          <ul class="mentions" role="listbox" aria-label="mention suggestions">
+            {#each mentionHits as u, i (u.id)}
+              <li
+                class:active={i === mentionIdx}
+                role="option"
+                aria-selected={i === mentionIdx}
+                on:mousedown|preventDefault={() => applyMention(u)}
+                on:mouseenter={() => mentionIdx = i}
+              >
+                <span class="mh-handle">@{u.handle}</span>
+                <span class="mh-name">{u.displayName}</span>
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
       <span class="under" aria-hidden="true"></span>
     </label>
 
@@ -187,6 +286,7 @@
     text-transform: uppercase;
     color: var(--vb-mute);
   }
+  .ta-wrap { position: relative; }
   textarea {
     width: 100%;
     padding: 14px 0;
@@ -203,6 +303,42 @@
   }
   textarea::placeholder { color: var(--vb-mute-soft);}
   textarea:focus { outline: 0; border-bottom-color: var(--vb-ink); }
+
+  .mentions {
+    position: absolute;
+    z-index: 30;
+    left: 0;
+    bottom: calc(100% - 8px);
+    min-width: 240px;
+    list-style: none;
+    margin: 0;
+    padding: 4px;
+    background: var(--vb-bg-elev);
+    border: 1px solid var(--vb-rule);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+  }
+  .mentions li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-family: var(--vb-font-mono);
+    font-size: 0.78rem;
+    color: var(--vb-ink);
+  }
+  .mentions li.active { background: var(--vb-bg-sink); color: var(--vb-accent); }
+  .mh-handle { color: var(--vb-accent); letter-spacing: var(--vb-track-snug); }
+  .mh-name {
+    color: var(--vb-mute);
+    font-family: var(--vb-font-display);
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 200px;
+  }
+
   .under {
     position: absolute;
     left: 0; right: 0;
