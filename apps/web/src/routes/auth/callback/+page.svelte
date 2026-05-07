@@ -7,12 +7,17 @@
   import Button from "$lib/Button.svelte";
   import Field from "$lib/Field.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
+  import { generateKeypair, wrapPrivateKey, cacheKeys } from "$lib/crypto";
+  import { dmKeys } from "$lib/dmSession";
 
   let needsProfile = false;
+  let step: "handle" | "passphrase" = "handle";
   let token = "";
   let email = "";
   let handle = "";
   let displayName = "";
+  let pass = "";
+  let pass2 = "";
   let err: string | null = null;
   let busy = false;
 
@@ -34,18 +39,51 @@
 
   async function complete(e: Event) {
     e.preventDefault();
+    err = null;
     busy = true;
     try {
       await api("/auth/complete", { method: "POST", body: JSON.stringify({ token, handle, displayName }) });
       await refreshMe();
-      goto("/");
+      step = "passphrase";
+      busy = false;
     } catch (e) { err = (e as Error).message; busy = false; }
+  }
+
+  async function setupPassphrase(e: Event) {
+    e.preventDefault();
+    err = null;
+    if (pass.length < 4) { err = "Passphrase must be at least 4 characters."; return; }
+    if (pass !== pass2) { err = "Passphrases don't match."; return; }
+    busy = true;
+    try {
+      const kp = await generateKeypair();
+      const bundle = await wrapPrivateKey(kp.privateKey, pass);
+      await api("/dm/keys", {
+        method: "POST",
+        body: JSON.stringify({
+          publicKey: bundle.publicKey,
+          wrappedPrivKey: bundle.wrappedPrivKey,
+          kdfSalt: bundle.kdfSalt,
+          kdfParams: bundle.kdfParams,
+        }),
+      });
+      await cacheKeys(bundle.publicKey, kp.privateKey);
+      dmKeys.set({ publicKey: bundle.publicKey, privateKey: kp.privateKey });
+      goto("/");
+    } catch (e) {
+      err = (e as Error).message ?? "Setup failed.";
+      busy = false;
+    }
+  }
+
+  function skipPassphrase() {
+    goto("/");
   }
 </script>
 
 <section class="vb-shell auth">
   <div class="card">
-    {#if needsProfile}
+    {#if needsProfile && step === "handle"}
       <header>
         <MetaLabel>Finish setup</MetaLabel>
         <h1 class="vb-display caps">Pick a<br />handle.</h1>
@@ -69,7 +107,40 @@
         {#if err}<p class="err">▲ {err}</p>{/if}
         <div class="actions">
           <Button variant="primary" type="submit" disabled={busy}>
-            {busy ? 'Creating…' : 'Create account →'}
+            {busy ? 'Creating…' : 'Continue →'}
+          </Button>
+        </div>
+      </form>
+    {:else if needsProfile && step === "passphrase"}
+      <header>
+        <MetaLabel>Encryption setup</MetaLabel>
+        <h1 class="vb-display caps">Pick a<br />passphrase.</h1>
+        <p class="dek">DMs are end-to-end encrypted. Your private key will be wrapped with this passphrase so you can unlock messages on any device. We can't recover it — write it down.</p>
+      </header>
+
+      <form on:submit={setupPassphrase} novalidate>
+        <Field
+          label="Passphrase"
+          type="password"
+          bind:value={pass}
+          autocomplete="new-password"
+          required
+          hint="At least four characters"
+        />
+        <Field
+          label="Confirm"
+          type="password"
+          bind:value={pass2}
+          autocomplete="new-password"
+          required
+        />
+        {#if err}<p class="err">▲ {err}</p>{/if}
+        <div class="actions">
+          <Button variant="primary" type="submit" disabled={busy}>
+            {busy ? 'Generating…' : 'Generate keys →'}
+          </Button>
+          <Button variant="ghost" type="button" on:click={skipPassphrase} disabled={busy}>
+            Skip for now
           </Button>
         </div>
       </form>
