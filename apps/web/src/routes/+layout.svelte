@@ -344,7 +344,6 @@
   .fab { display: none; }
 
   @media (max-width: 820px) {
-    .foot { padding-bottom: calc(var(--vb-space-5) + 72px + env(safe-area-inset-bottom, 0)); }
 
     .tabbar {
       position: fixed;
@@ -501,4 +500,10 @@
   }
   .foot .made .arrow { color: var(--vb-accent); }
   .foot .made:hover .who { color: var(--vb-accent); border-bottom-color: var(--vb-accent); }
+
+  @media (max-width: 820px) {
+    .foot {
+      padding-bottom: calc(var(--vb-space-5) + 140px + env(safe-area-inset-bottom, 0));
+    }
+  }
 </style>
