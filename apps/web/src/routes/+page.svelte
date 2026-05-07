@@ -5,17 +5,30 @@
   import Rule from "$lib/Rule.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
   import Loader from "$lib/Loader.svelte";
+
+  const greetings = [
+    "Good to see you,",
+    "Welcome back,",
+    "There you are,",
+    "Hello again,",
+    "Glad you're here,",
+    "Pull up a chair,",
+    "Right on time,",
+    "Nice to have you,",
+    "Step inside,",
+    "Take your time,",
+  ];
+  const greeting = greetings[Math.floor(Math.random() * greetings.length)];
 </script>
 
 {#if $me}
   <section class="vb-shell home-feed">
     <header class="home-head">
-      <p class="hi">
-        <span class="k">№.001</span>
-        <span class="sep">·</span>
-        <span>Good to see you,</span>
-        <span class="hand">@{$me.handle}</span>
-      </p>
+      <MetaLabel>Curated by people, not algorithms</MetaLabel>
+      <h1 class="vb-display">
+        {greeting}
+        <span class="hand">@{$me.handle}.</span>
+      </h1>
     </header>
 
     <Rule label="Feed" align="left" />
@@ -82,23 +95,15 @@
 
 <style>
   /* ---------- signed-in home ---------- */
-  .home-feed { padding-top: var(--vb-space-5); padding-bottom: var(--vb-space-7); }
-  .home-head { margin-bottom: var(--vb-space-3); }
-  .hi {
+  .home-feed { padding-top: var(--vb-space-6); padding-bottom: var(--vb-space-7); }
+  .home-head { margin-bottom: var(--vb-space-5); display: flex; flex-direction: column; gap: var(--vb-space-3); }
+  .home-head h1 {
     margin: 0;
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px;
-    font-family: var(--vb-font-mono);
-    font-size: 0.78rem;
-    letter-spacing: var(--vb-track-wider);
-    text-transform: uppercase;
-    color: var(--vb-mute);
+    font-size: clamp(2.4rem, 6vw, var(--vb-step-5));
+    line-height: 0.98;
+    color: var(--vb-ink);
   }
-  .hi .k { color: var(--vb-mute); }
-  .hi .sep { color: var(--vb-mute-soft); }
-  .hi .hand { color: var(--vb-accent); }
+  .home-head .hand { color: var(--vb-accent); }
 
   /* ---------- signed-out hero ---------- */
   .hero { padding-top: var(--vb-space-7); padding-bottom: var(--vb-space-7); }
