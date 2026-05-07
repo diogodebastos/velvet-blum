@@ -46,12 +46,19 @@ r.get("/discover/curators", async (c) => {
   const db = createDb(c.env.DB);
   const rows = await db.select({
     id: users.id, handle: users.handle, displayName: users.displayName, bio: users.bio,
+    avatarKey: users.avatarKey,
     followingCount: sql<number>`(SELECT count(*) FROM ${follows} WHERE ${follows.followerId} = ${users.id})`,
   })
     .from(users)
     .orderBy(desc(sql`(SELECT count(*) FROM ${follows} WHERE ${follows.followerId} = ${users.id})`))
     .limit(40).all();
-  return c.json({ curators: rows.map((r) => ({ ...r, followingCount: Number(r.followingCount) })) });
+  return c.json({
+    curators: rows.map((r) => ({
+      ...r,
+      followingCount: Number(r.followingCount),
+      avatarUrl: r.avatarKey ? `${c.env.MEDIA_PUBLIC_BASE}/${r.avatarKey}` : null,
+    })),
+  });
 });
 
 r.get("/search", async (c) => {

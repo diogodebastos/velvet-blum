@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { avatarColor, initials as toInitials } from './tokens';
+  import { avatarGradient, initials as toInitials } from './tokens';
 
   export let url: string | null = null;
   export let handle: string;
@@ -7,7 +7,7 @@
   export let ring: 'none' | 'rule' | 'accent' | 'scan' = 'rule';
 
   $: text = toInitials(handle ?? '·');
-  $: colors = avatarColor(handle ?? '·');
+  $: gradient = avatarGradient(handle ?? '·');
 </script>
 
 <span
@@ -18,8 +18,8 @@
   {#if url}
     <img src={url} alt="" loading="lazy" />
   {:else}
-    <span class="fb" style="background:{colors.bg}; color:{colors.ink}; font-size:{Math.floor(size * 0.36)}px;">
-      {text}
+    <span class="fb" style="background-image:{gradient}; font-size:{Math.floor(size * 0.36)}px;">
+      <span class="fb-text">{text}</span>
     </span>
   {/if}
 </span>
@@ -39,6 +39,7 @@
     object-fit: cover;
   }
   .fb {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -46,6 +47,16 @@
     font-weight: 500;
     letter-spacing: 0.02em;
     line-height: 1;
+    background-color: var(--vb-bg-elev);
+    background-size: cover;
+    overflow: hidden;
+    color: var(--vb-ink);
+  }
+  .fb-text {
+    position: relative;
+    z-index: 1;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    mix-blend-mode: normal;
   }
   [data-ring='rule'] img,
   [data-ring='rule'] .fb { box-shadow: 0 0 0 1px var(--vb-rule); }
