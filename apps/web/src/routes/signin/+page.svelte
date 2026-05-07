@@ -27,7 +27,7 @@
 <section class="vb-shell auth">
   <div class="card">
     <header>
-      <MetaLabel prefix="No. 02">— Authenticate</MetaLabel>
+      <MetaLabel>Authenticate</MetaLabel>
       <h1 class="vb-display caps">
         {#if sent}
           Mail<br />sent.

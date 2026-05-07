@@ -118,7 +118,7 @@
 
 <section class="vb-shell compose">
   <header class="head">
-    <MetaLabel prefix="No. 05">— Compose</MetaLabel>
+    <MetaLabel>Compose</MetaLabel>
     <h1 class="vb-display caps">A new<br />entry.</h1>
   </header>
 

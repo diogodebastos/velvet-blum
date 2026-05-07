@@ -13,7 +13,7 @@
 
 <section class="vb-shell about">
   <header class="head">
-    <MetaLabel prefix="No. 09">— About</MetaLabel>
+    <MetaLabel>About</MetaLabel>
     <h1 class="vb-display caps">A small<br />social network.</h1>
     <p class="dek">
       Velvet Blum is a curated social network with <em>no algorithm</em> and <em>no ads</em>.

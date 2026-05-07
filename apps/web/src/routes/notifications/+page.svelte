@@ -50,7 +50,7 @@
 
 <section class="vb-shell notif">
   <header class="head">
-    <MetaLabel prefix="No. 03">— Dispatch</MetaLabel>
+    <MetaLabel>Dispatch</MetaLabel>
     <h1 class="vb-display caps">Your<br />notifications.</h1>
   </header>
 

@@ -75,7 +75,7 @@
 
 <section class="vb-shell settings">
   <header class="head">
-    <MetaLabel prefix="No. 06">— Settings</MetaLabel>
+    <MetaLabel>Settings</MetaLabel>
     <h1 class="vb-display caps">Your<br />presence.</h1>
   </header>
 

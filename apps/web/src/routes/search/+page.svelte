@@ -27,7 +27,7 @@
 
 <section class="vb-shell search">
   <header class="head">
-    <MetaLabel prefix="No. 02">— Search the index</MetaLabel>
+    <MetaLabel>Search the index</MetaLabel>
     <h1 class="vb-display caps">Find<br />someone.</h1>
   </header>
 

@@ -47,7 +47,7 @@
   <div class="card">
     {#if needsProfile}
       <header>
-        <MetaLabel prefix="No. 03">— Finish setup</MetaLabel>
+        <MetaLabel>Finish setup</MetaLabel>
         <h1 class="vb-display caps">Pick a<br />handle.</h1>
         <p class="dek">Signing in as <span class="mono">{email}</span>. This is the public name your network will know you by.</p>
       </header>

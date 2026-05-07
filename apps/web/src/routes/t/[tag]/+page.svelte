@@ -8,7 +8,7 @@
 
 <section class="vb-shell tagpage">
   <header class="head">
-    <MetaLabel prefix="No. 07">— Tag index</MetaLabel>
+    <MetaLabel>Tag index</MetaLabel>
     <h1 class="vb-display"><span class="hash">#</span>{tag}</h1>
     <p class="dek">Every public post threaded with this tag — chronological, no filter.</p>
   </header>

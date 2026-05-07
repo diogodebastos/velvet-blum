@@ -36,7 +36,7 @@
 
 <section class="vb-shell explore">
   <header class="head">
-    <MetaLabel prefix="No. 04">— Discovery</MetaLabel>
+    <MetaLabel>Discovery</MetaLabel>
     <h1 class="vb-display caps">
       Explore<br />by trust.
     </h1>

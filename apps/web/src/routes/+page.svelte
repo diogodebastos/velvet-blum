@@ -38,7 +38,7 @@
   <section class="hero vb-shell">
     <div class="grid">
       <div class="meta">
-        <MetaLabel prefix="№.001 ·">A curated network</MetaLabel>
+        <MetaLabel>A curated network</MetaLabel>
         <p class="folio">EST. MMXXVI</p>
       </div>
 

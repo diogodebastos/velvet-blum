@@ -95,7 +95,7 @@
 {:else if profile}
   <section class="vb-shell prof">
     <header class="head">
-      <MetaLabel prefix="No. {profile.user.id.slice(0, 4).toUpperCase()}">— Profile</MetaLabel>
+      <MetaLabel>Profile</MetaLabel>
 
       <div class="title-row">
         <h1 class="vb-display">{profile.user.displayName}</h1>
