@@ -1,5 +1,5 @@
 import { Hono } from "hono";
-import { eq, desc, lt, and, sql, like, or, inArray } from "drizzle-orm";
+import { eq, desc, lt, and, sql, like, or, inArray, isNull } from "drizzle-orm";
 import { createDb, users, posts, follows, reactions, comments, postTags } from "@vb/db";
 import type { AppContext } from "../env";
 import type { FeedItem, FeedResponse } from "@vb/schema";
@@ -14,7 +14,9 @@ r.get("/discover/posts", async (c) => {
   let cursorTime: number | null = null;
   if (cursor) cursorTime = Number(cursor.split(":")[0]);
 
-  const where = cursorTime !== null ? lt(posts.createdAt, cursorTime) : undefined;
+  const where = cursorTime !== null
+    ? and(isNull(posts.deletedAt), lt(posts.createdAt, cursorTime))
+    : isNull(posts.deletedAt);
   const rows = await db.select({
     id: posts.id, authorId: posts.authorId, kind: posts.kind, body: posts.body,
     mediaKey: posts.mediaKey, streamUid: posts.streamUid, createdAt: posts.createdAt,
@@ -95,8 +97,8 @@ r.get("/tags/:tag", async (c) => {
   if (!postIds.length) return c.json({ items: [], cursor: null, lens: null });
 
   const where = cursorTime !== null
-    ? and(inArray(posts.id, postIds), lt(posts.createdAt, cursorTime))
-    : inArray(posts.id, postIds);
+    ? and(inArray(posts.id, postIds), isNull(posts.deletedAt), lt(posts.createdAt, cursorTime))
+    : and(inArray(posts.id, postIds), isNull(posts.deletedAt));
 
   const rows = await db.select({
     id: posts.id, authorId: posts.authorId, kind: posts.kind, body: posts.body,
