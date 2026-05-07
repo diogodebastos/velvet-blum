@@ -5,6 +5,7 @@ import { ProfileUpdate } from "@vb/schema";
 import type { AppContext } from "../env";
 import { now, id } from "../util";
 import { requireAuth } from "../auth";
+import { notifyUser } from "../notify";
 
 const r = new Hono<AppContext>();
 
@@ -161,6 +162,7 @@ r.post("/follow/:handle", requireAuth, async (c) => {
       id: id("n"), userId: target.id, kind: "follow",
       actorId: me, postId: null, commentId: null, createdAt: now(),
     });
+    await notifyUser(c.env, target.id, { type: "notif", kind: "follow" });
   }
   return c.json({ ok: true });
 });

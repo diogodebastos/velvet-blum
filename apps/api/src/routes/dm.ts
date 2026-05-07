@@ -8,6 +8,7 @@ import { KeyBundleUpload, MessageSend, MessagesRead } from "@vb/schema";
 import type { AppContext } from "../env";
 import { requireAuth } from "../auth";
 import { conversationId, id, now, signWsToken } from "../util";
+import { notifyUser } from "../notify";
 
 const r = new Hono<AppContext>();
 
@@ -208,6 +209,9 @@ r.post("/dm/:handle", requireAuth, async (c) => {
   } catch (e) {
     console.error("DO broadcast failed", e);
   }
+
+  // Push real-time event to recipient (badge bump etc.)
+  await notifyUser(c.env, peer.id, { type: "dm", from: me });
 
   return c.json({ message });
 });

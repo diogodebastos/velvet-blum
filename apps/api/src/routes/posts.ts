@@ -6,6 +6,7 @@ import type { AppContext } from "../env";
 import { requireAuth } from "../auth";
 import { id, now } from "../util";
 import { rateLimit } from "../rate";
+import { notifyUser } from "../notify";
 
 function extractTags(body: string): string[] {
   const re = /#([a-z0-9_]{2,32})/gi;
@@ -153,6 +154,7 @@ r.post("/posts/:id/comments", requireAuth, rateLimit({ key: "cmt", windowSec: 60
       id: id("n"), userId: post.authorId, kind: "comment",
       actorId: me, postId: post.id, commentId: cid, createdAt: now(),
     });
+    await notifyUser(c.env, post.authorId, { type: "notif", kind: "comment" });
   }
   return c.json({ ok: true, id: cid });
 });
@@ -198,6 +200,7 @@ r.post("/posts/:id/react", requireAuth, async (c) => {
       id: id("n"), userId: post.authorId, kind: "react",
       actorId: me, postId: post.id, commentId: null, createdAt: now(),
     });
+    await notifyUser(c.env, post.authorId, { type: "notif", kind: "react" });
   }
   return c.json({ ok: true, state: "added" });
 });

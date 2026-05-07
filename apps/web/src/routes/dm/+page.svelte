@@ -6,6 +6,7 @@
   import MetaLabel from "$lib/MetaLabel.svelte";
   import { relativeTime } from "$lib/time";
   import { dmKeys, hydrateFromCache, fetchOwnBundle, unlock } from "$lib/dmSession";
+  import { events } from "$lib/events";
   import { openSealed } from "$lib/crypto";
 
   interface Conv {
@@ -100,14 +101,20 @@
     }
   }
 
+  let unsubEvents: (() => void) | null = null;
+
   onMount(() => {
     init();
     startPolling();
     document.addEventListener("visibilitychange", onVis);
+    unsubEvents = events.subscribe((e) => {
+      if (e && e.type === "dm" && !needsPassphrase && !needsSetup) refresh();
+    });
   });
   onDestroy(() => {
     stopPolling();
     if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVis);
+    if (unsubEvents) unsubEvents();
   });
 
   $: if (needsSetup) goto("/dm/setup");

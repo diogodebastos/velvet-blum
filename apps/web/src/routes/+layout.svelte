@@ -5,6 +5,7 @@
   import { page } from "$app/stores";
   import { me, refreshMe } from "$lib/session";
   import { api } from "$lib/api";
+  import { events, startEventStream, stopEventStream } from "$lib/events";
   import Avatar from "$lib/Avatar.svelte";
   import Brand from "$lib/Brand.svelte";
   import "../app.css";
@@ -61,9 +62,13 @@
     menuOpen = false;
   }
 
+  let unsubEvents: (() => void) | null = null;
+
   onMount(async () => {
     await refreshMe();
     startPolling();
+    if ($me) startEventStream();
+    unsubEvents = events.subscribe((e) => { if (e) refreshUnread(); });
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("keydown", onKeydown);
     document.addEventListener("click", onDocClick);
@@ -71,6 +76,8 @@
 
   onDestroy(() => {
     stopPolling();
+    stopEventStream();
+    if (unsubEvents) unsubEvents();
     if (typeof document !== "undefined") {
       document.removeEventListener("visibilitychange", onVisibility);
       document.removeEventListener("click", onDocClick);
@@ -82,6 +89,7 @@
 
   $: pathname = $page.url.pathname;
   $: if ($me) refreshUnread();
+  $: if ($me) startEventStream(); else stopEventStream();
 
   async function signOut() {
     try { await api("/auth/logout", { method: "POST" }); } catch {}

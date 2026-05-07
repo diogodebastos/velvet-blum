@@ -8,6 +8,7 @@ export interface Env {
   SESSION_SECRET: string;
   INVITE_SECRET?: string;
   CONVERSATION: DurableObjectNamespace;
+  USER: DurableObjectNamespace;
 }
 
 export type AppContext = {

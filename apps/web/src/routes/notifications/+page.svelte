@@ -1,9 +1,10 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, onDestroy } from "svelte";
   import { api } from "$lib/api";
   import Avatar from "$lib/Avatar.svelte";
   import MetaLabel from "$lib/MetaLabel.svelte";
   import { relativeTime } from "$lib/time";
+  import { events } from "$lib/events";
 
   interface Notif {
     id: string; kind: "follow" | "comment" | "react" | "report_resolved";
@@ -15,17 +16,40 @@
 
   let items: Notif[] = [];
   let loading = false;
+  let marking = false;
+
+  async function fetchItems() {
+    const r = await api<{ items: Notif[] }>("/notifications");
+    items = r.items;
+  }
 
   async function load() {
     loading = true;
     try {
-      const r = await api<{ items: Notif[] }>("/notifications");
-      items = r.items;
+      await fetchItems();
       await api("/notifications/mark-read", { method: "POST" });
     } finally { loading = false; }
   }
 
-  onMount(load);
+  async function markAllRead() {
+    if (marking) return;
+    marking = true;
+    try {
+      await api("/notifications/mark-read", { method: "POST" });
+      const t = Math.floor(Date.now() / 1000);
+      items = items.map((n) => n.readAt ? n : { ...n, readAt: t });
+    } finally { marking = false; }
+  }
+
+  let unsubEvents: (() => void) | null = null;
+
+  onMount(() => {
+    load();
+    unsubEvents = events.subscribe((e) => {
+      if (e && e.type === "notif") fetchItems();
+    });
+  });
+  onDestroy(() => { if (unsubEvents) unsubEvents(); });
 
   function verb(kind: Notif["kind"]): string {
     if (kind === "follow") return "followed you";
@@ -51,7 +75,14 @@
 <section class="vb-shell notif">
   <header class="head">
     <MetaLabel>Dispatch</MetaLabel>
-    <h1 class="vb-display caps">Your<br />notifications.</h1>
+    <div class="title-row">
+      <h1 class="vb-display caps">Your<br />notifications.</h1>
+      {#if items.some((n) => !n.readAt)}
+        <button class="mark-all" type="button" on:click={markAllRead} disabled={marking}>
+          {marking ? "Marking…" : "Mark all read"}
+        </button>
+      {/if}
+    </div>
   </header>
 
   {#if loading && !items.length}
@@ -88,6 +119,21 @@
 <style>
   .notif { padding-top: var(--vb-space-6); padding-bottom: var(--vb-space-7); max-width: 880px; margin: 0 auto; }
   .head { display: flex; flex-direction: column; gap: var(--vb-space-3); margin-bottom: var(--vb-space-5); }
+  .title-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .mark-all {
+    background: transparent;
+    border: 1px solid var(--vb-rule);
+    color: var(--vb-ink);
+    padding: 8px 14px;
+    font-family: var(--vb-font-mono);
+    font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wider);
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: border-color var(--vb-dur-fast) var(--vb-ease), color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .mark-all:hover:not(:disabled) { border-color: var(--vb-accent); color: var(--vb-accent); }
+  .mark-all:disabled { opacity: 0.5; cursor: not-allowed; }
   .head h1 {
     margin: 0;
     font-size: clamp(2.4rem, 8vw, var(--vb-step-5));

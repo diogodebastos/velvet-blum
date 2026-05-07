@@ -22,9 +22,17 @@ bucket_name = "velvet-blum-media"
 name = "CONVERSATION"
 class_name = "ConversationDO"
 
+[[durable_objects.bindings]]
+name = "USER"
+class_name = "UserDO"
+
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["ConversationDO"]
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["UserDO"]
 
 [vars]
 APP_ORIGIN = "http://localhost:5173"
@@ -58,9 +66,17 @@ bucket_name = "velvet-blum-media"
 name = "CONVERSATION"
 class_name = "ConversationDO"
 
+[[env.production.durable_objects.bindings]]
+name = "USER"
+class_name = "UserDO"
+
 [[env.production.migrations]]
 tag = "v1"
 new_sqlite_classes = ["ConversationDO"]
+
+[[env.production.migrations]]
+tag = "v2"
+new_sqlite_classes = ["UserDO"]
 
 [env.production.vars]
 APP_ORIGIN = "https://velvet-blum.pages.dev"
@@ -92,9 +108,17 @@ bucket_name = "velvet-blum-media"
 name = "CONVERSATION"
 class_name = "ConversationDO"
 
+[[env.staging.durable_objects.bindings]]
+name = "USER"
+class_name = "UserDO"
+
 [[env.staging.migrations]]
 tag = "v1"
 new_sqlite_classes = ["ConversationDO"]
+
+[[env.staging.migrations]]
+tag = "v2"
+new_sqlite_classes = ["UserDO"]
 
 [env.staging.vars]
 APP_ORIGIN = "https://staging.velvet-blum.pages.dev"
