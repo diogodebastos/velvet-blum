@@ -201,7 +201,8 @@
   }
 
   @media (max-width: 640px) {
-    li a { grid-template-columns: 1fr auto; gap: 14px; }
+    li a { grid-template-columns: auto 1fr auto; gap: 14px; }
     .rail { flex-direction: row; gap: 12px; align-items: baseline; }
+    .excerpt { margin-left: 42px; }
   }
 </style>
