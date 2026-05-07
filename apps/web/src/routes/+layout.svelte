@@ -43,6 +43,10 @@
       e.preventDefault();
       goto("/compose");
     }
+    if (e.key === "m" || e.key === "M") {
+      e.preventDefault();
+      goto("/dm");
+    }
   }
 
   function onDocClick(e: MouseEvent) {
@@ -103,6 +107,9 @@
 
     <div class="right">
       {#if $me}
+        <a href="/dm" class="compose messages" aria-label="Messages" title="Messages (m)">
+          <span class="plus" aria-hidden="true">✉</span><span class="lab">Messages</span>
+        </a>
         <a href="/compose" class="compose" aria-label="Compose post" title="Compose (c)">
           <span class="plus" aria-hidden="true">＋</span><span class="lab">Compose</span>
         </a>
@@ -153,6 +160,9 @@
 </main>
 
 {#if $me}
+  <a href="/dm" class="fab fab-dm" aria-label="Messages" title="Messages (m)">
+    <span aria-hidden="true">✉</span>
+  </a>
   <a href="/compose" class="fab" aria-label="Compose post" title="Compose (c)">
     <span aria-hidden="true">＋</span>
   </a>
@@ -166,9 +176,9 @@
       <span class="g" aria-hidden="true">◇</span>
       <span class="t">Explore</span>
     </a>
-    <a href="/search" class:active={pathname.startsWith('/search')} aria-label="Search">
-      <span class="g" aria-hidden="true">⌕</span>
-      <span class="t">Search</span>
+    <a href="/dm" class:active={pathname.startsWith('/dm')} aria-label="Messages">
+      <span class="g" aria-hidden="true">✉</span>
+      <span class="t">DMs</span>
     </a>
     <a href="/notifications" class:active={pathname.startsWith('/notifications')} aria-label="Notifications{$unread ? `, ${$unread} unread` : ''}">
       <span class="g" aria-hidden="true">
@@ -418,6 +428,13 @@
       transition: transform var(--vb-dur-fast) var(--vb-ease);
     }
     .fab:hover { transform: scale(1.05); }
+    .fab-dm {
+      bottom: calc(134px + env(safe-area-inset-bottom, 0));
+      background: var(--vb-bg-elev);
+      color: var(--vb-ink);
+      border: 1px solid var(--vb-rule);
+      font-size: 1.4rem;
+    }
 
     /* hide top compose + avatar dropdown on mobile (use FAB + tabbar) */
     .compose { display: none; }
@@ -506,7 +523,7 @@
 
   @media (max-width: 820px) {
     .foot {
-      padding-bottom: calc(var(--vb-space-5) + 140px + env(safe-area-inset-bottom, 0));
+      padding-bottom: calc(var(--vb-space-5) + 200px + env(safe-area-inset-bottom, 0));
     }
   }
 </style>

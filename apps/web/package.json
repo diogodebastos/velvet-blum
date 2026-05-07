@@ -14,7 +14,7 @@
     "@fontsource/schibsted-grotesk": "^5.1.0",
     "@vb/schema": "workspace:*",
     "idb-keyval": "^6.2.2",
-    "libsodium-wrappers": "^0.8.4"
+    "libsodium-wrappers-sumo": "^0.8.4"
   },
   "devDependencies": {
     "@sveltejs/adapter-cloudflare": "^4.7.0",

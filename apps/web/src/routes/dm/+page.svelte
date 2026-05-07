@@ -87,8 +87,15 @@
 
 <section class="vb-shell dm-list">
   <header class="head">
-    <MetaLabel>Encrypted DMs</MetaLabel>
-    <h1 class="vb-display caps">Messages.</h1>
+    <div class="head-row">
+      <div>
+        <MetaLabel>Encrypted DMs</MetaLabel>
+        <h1 class="vb-display caps">Messages.</h1>
+      </div>
+      <a class="new-cta" href="/dm/new" aria-label="New message" title="New message">
+        <span class="plus" aria-hidden="true">＋</span><span class="lab">New</span>
+      </a>
+    </div>
   </header>
 
   {#if needsPassphrase}
@@ -101,7 +108,10 @@
   {:else if loading}
     <p class="empty">— Loading…</p>
   {:else if !items.length}
-    <p class="empty">— No conversations yet. Visit a profile and tap “Message”.</p>
+    <div class="empty-block">
+      <p class="empty">— No conversations yet.</p>
+      <a class="new-cta" href="/dm/new"><span class="plus" aria-hidden="true">＋</span><span class="lab">Start a thread</span></a>
+    </div>
   {:else}
     <ul class="list">
       {#each items as c}
@@ -131,7 +141,21 @@
 <style>
   .dm-list { padding-top: 24px; padding-bottom: 64px; }
   .head { margin-bottom: 24px; }
+  .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
   .empty { color: var(--vb-mute); }
+  .empty-block { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .new-cta {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--vb-rule);
+    color: var(--vb-ink);
+    font-family: var(--vb-font-mono); font-size: 0.7rem;
+    letter-spacing: var(--vb-track-wider); text-transform: uppercase;
+    text-decoration: none;
+    transition: border-color var(--vb-dur-fast) var(--vb-ease), color var(--vb-dur-fast) var(--vb-ease);
+  }
+  .new-cta .plus { color: var(--vb-accent); font-size: 1rem; line-height: 0.6; }
+  .new-cta:hover { border-color: var(--vb-ink); }
   .unlock { display: grid; gap: 12px; max-width: 420px; }
   .unlock input { padding: 10px 12px; background: var(--vb-bg-elev); border: 1px solid var(--vb-rule); color: var(--vb-ink); }
   .unlock button { padding: 10px 16px; background: var(--vb-accent); border: 0; color: var(--vb-bg); font-family: var(--vb-font-mono); text-transform: uppercase; letter-spacing: var(--vb-track-wider); cursor: pointer; }

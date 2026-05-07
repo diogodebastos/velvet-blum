@@ -1,6 +1,6 @@
 // E2E DM crypto: X25519 sealed-box (libsodium crypto_box_seal) for messages,
 // Argon2id-derived key + secretbox to wrap private key with passphrase.
-import sodium from "libsodium-wrappers";
+import sodium from "libsodium-wrappers-sumo";
 import { get, set, del } from "idb-keyval";
 
 const PRIV_KEY_CACHE = "vb_dm_privkey_v1";
