@@ -2,7 +2,7 @@
   import { onMount, onDestroy, tick } from "svelte";
   import { page } from "$app/stores";
   import { goto } from "$app/navigation";
-  import { api } from "$lib/api";
+  import { api, wsUrl } from "$lib/api";
   import Avatar from "$lib/Avatar.svelte";
   import { relativeTime } from "$lib/time";
   import { dmKeys, hydrateFromCache, fetchOwnBundle, unlock } from "$lib/dmSession";
@@ -115,8 +115,8 @@
     if (ws) { try { ws.close(); } catch {} ws = null; }
     try {
       const r = await api<{ token: string; conversationId: string }>(`/dm/conversations/${convId}/ws-token`);
-      const wsUrl = `${location.origin.replace(/^http/, "ws")}/api/dm/conversations/${convId}/ws?t=${encodeURIComponent(r.token)}`;
-      ws = new WebSocket(wsUrl);
+      const url = `${wsUrl(`/dm/conversations/${convId}/ws`)}?t=${encodeURIComponent(r.token)}`;
+      ws = new WebSocket(url);
       ws.onmessage = async (ev) => {
         try {
           const data = JSON.parse(ev.data);
